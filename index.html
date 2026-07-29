@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WinCommands — Справочник команд OS</title>
+  <!-- Подключаем библиотеку Fuse.js для умного нечеткого поиска (опечатки) -->
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --header-bg: rgba(15, 23, 42, 0.9);
+      --code-bg: #090d16;
+      --toast-bg: #10b981;
+      --modal-bg: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* === ГЛАВНЫЙ ПРИВЕТСТВЕННЫЙ ЭКРАН (HERO) === */
+    #welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    .hero-bg-decor {
+      position: absolute;
+      inset: 0;
+      opacity: 0.08;
+      font-family: monospace;
+      font-size: 1.2rem;
+      user-select: none;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 40px;
+      word-break: break-all;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 650px;
+      background: rgba(30, 41, 59, 0.7);
+      padding: 2.5rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    .hero-title {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: var(--accent-color);
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-size: 1.1rem;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-secondary {
+      padding: 0.8rem 1.6rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-color);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* === МОДАЛЬНЫЕ ОКНА === */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(5px);
+      z-index: 4000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--modal-bg);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 100%;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .os-select-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .os-option-btn {
+      padding: 1rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s;
+    }
+
+    .os-option-btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-color);
+    }
+
+    /* === ШАПКА ОСНОВНОГО ИНТЕРФЕЙСА === */
+    body.app-active {
+      padding-top: 140px;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 1000;
+      transition: transform 0.3s ease-in-out;
+      padding: 1rem 2rem;
+      display: none;
+    }
+
+    body.app-active header {
+      display: block;
+    }
+
+    header.header-hidden {
+      transform: translateY(-100%);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1200px;
+      margin: 0 auto 0.8rem auto;
+      gap: 1rem;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+
+    .os-switcher {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-color);
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-btn.active {
+      color: var(--accent-color);
+      background-color: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    /* Поиск */
+    .search-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .search-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.6rem 2.5rem 0.6rem 1rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background-color: rgba(0, 0, 0, 0.2);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--accent-color); }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .clear-btn.visible { display: block; }
+
+    /* === КОНТЕНТ === */
+    main {
+      max-width: 1200px;
+      margin: 0 auto 3rem auto;
+      padding: 0 1rem;
+      display: none;
+    }
+
+    body.app-active main {
+      display: block;
+    }
+
+    .os-section { display: none; }
+    .os-section.active-os { display: block; }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-content.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-title { font-size: 1.6rem; margin-bottom: 0.3rem; }
+    .tab-description { color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem; }
+
+    .commands-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+      gap: 1rem;
+    }
+
+    .command-card {
+      background-color: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .command-card.copyable { cursor: pointer; }
+    .command-card.copyable:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .command-info h3 { font-size: 0.95rem; margin-bottom: 0.2rem; }
+    .command-info p { color: var(--text-muted); font-size: 0.85rem; }
+
+    .command-code {
+      background-color: var(--code-bg);
+      color: var(--accent-color);
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.85rem;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      white-space: nowrap;
+    }
+
+    .hotkey-badge {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Блок подсказок поиска */
+    .search-feedback {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2.5rem 1rem;
+      background: rgba(30, 41, 59, 0.5);
+      border-radius: 12px;
+      border: 1px dashed rgba(255,255,255,0.15);
+    }
+
+    .suggestion-link {
+      color: var(--accent-color);
+      text-decoration: underline;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .suggestion-link:hover {
+      color: var(--accent-hover);
+    }
+
+    /* === TOAST === */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: var(--toast-bg);
+      color: #fff;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 5000;
+      pointer-events: none;
+    }
+
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 650px) {
+      body.app-active { padding-top: 220px; }
+      header { padding: 0.75rem 1rem; }
+      .commands-grid { grid-template-columns: 1fr; }
+      .header-top { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+      .command-card { flex-direction: column; align-items: flex-start; }
+      .command-code { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- === ПРИВЕТСТВЕННЫЙ ЭКРАН === -->
+  <div id="welcome-screen">
+    <div class="hero-bg-decor">
+      <div>Win+R<br>cmd.exe<br>powershell<br>sysdm.cpl</div>
+      <div>bash<br>sudo htop<br>chmod +x<br>systemctl</div>
+      <div>zsh<br>open -a<br>brew install<br>pbcopy</div>
+    </div>
+    
+    <div class="hero-content">
+      <h1 class="hero-title">Добро пожаловать в WinCommands!</h1>
+      <p class="hero-desc">Быстрый интерактивный справочник системных команд, горячих клавиш и консольных скриптов для всех популярных операционных систем.</p>
+      
+      <div class="hero-buttons">
+        <button class="btn-secondary" onclick="openAboutModal()">О нас</button>
+        <button class="btn-primary" onclick="openOsSelectModal()">Перейти к командам</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- === МОДАЛЬНОЕ ОКНО "О НАС" === -->
+  <div id="about-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeAboutModal()">&times;</button>
+      <h2 style="margin-bottom: 1rem; color: var(--accent-color);">О проекте</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        Привет. Я начинающий разработчик этого проекта. Работаю сам, один. В случае каких-то неполадок или предложений сообщить можно в Telegram: @VS_IT600cai. Я ежедневно думаю как развить этот проект, нахожу команды. Буду рад поддержке
+      </p>
+      <p style="color: var(--text-muted);">
+        WinCommands создан для быстрого поиска и копирования сложных терминальных команд и горячих клавиш в 1 клик.
+      </p>
+      <button class="btn-primary" style="margin-top: 1.5rem; width: 100%;" onclick="closeAboutModal()">Понятно</button>
+    </div>
+  </div>
+
+  <!-- === МОДАЛЬНОЕ ОКНО "ВЫБОР ОС" === -->
+  <div id="os-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeOsModal()">&times;</button>
+      <h2 style="text-align: center; margin-bottom: 0.5rem;">Выберите операционную систему</h2>
+      <p style="text-align: center; color: var(--text-muted);">Команды будут отфильтрованы под выбранную платформу</p>
+      
+      <div class="os-select-grid">
+        <button class="os-option-btn" onclick="selectOS('windows')">🪟 Windows (Win+R, CMD, PowerShell)</button>
+        <button class="os-option-btn" onclick="selectOS('linux')">🐧 Linux (Terminal, Bash)</button>
+        <button class="os-option-btn" onclick="selectOS('macos')">🍎 macOS (Terminal, Hotkeys)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- === ШАПКА САЙТА === -->
+  <header id="header">
+    <div class="header-top">
+      <div class="header-left">
+        <button class="btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="openAboutModal()">О нас</button>
+        <div class="logo">🖥️ WinCommands</div>
+        <button class="os-switcher" onclick="openOsSelectModal()" id="current-os-badge">ОС: Windows</button>
+      </div>
+      
+      <nav id="nav-windows" class="os-nav">
+        <button class="nav-btn active" onclick="switchTab('win-r', this)">Win + R</button>
+        <button class="nav-btn" onclick="switchTab('cmd', this)">CMD</button>
+        <button class="nav-btn" onclick="switchTab('powershell', this)">PowerShell</button>
+        <button class="nav-btn" onclick="switchTab('win-hotkeys', this)">Горячие клавиши</button>
+      </nav>
+
+      <nav id="nav-linux" class="os-nav" style="display: none;">
+        <button class="nav-btn active" onclick="switchTab('linux-bash', this)">Bash / Терминал</button>
+        <button class="nav-btn" onclick="switchTab('linux-sys', this)">Система и Сеть</button>
+        <button class="nav-btn" onclick="switchTab('linux-hotkeys', this)">Горячие клавиши</button>
+      </nav>
+
+      <nav id="nav-macos" class="os-nav" style="display: none;">
+        <button class="nav-btn active" onclick="switchTab('mac-terminal', this)">Терминал</button>
+        <button class="nav-btn" onclick="switchTab('mac-hotkeys', this)">Горячие клавиши</button>
+      </nav>
+    </div>
+    
+    <div class="search-container">
+      <div class="search-wrapper">
+        <input type="text" id="searchInput" class="search-input" placeholder="Поиск команды..." oninput="filterCommands()">
+        <button type="button" id="clearSearchBtn" class="clear-btn" onclick="clearSearch()" title="Очистить поиск">&times;</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- === ОСНОВНОЙ КОНТЕНТ === -->
+  <main>
+    <!-- WINDOWS -->
+    <div id="os-windows" class="os-section active-os">
+      <section id="win-r" class="tab-content active">
+        <h1 class="tab-title">Команды «Выполнить» (Win + R)</h1>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать команду.</p>
+        <div class="commands-grid">
+          <!-- Сюда добавляются карточки -->
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Управление компьютером</h3><p>Общая консоль администрирования</p></div><code class="command-code">compmgmt.msc</code></div>
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Диспетчер устройств</h3><p>Управление железом и драйверами</p></div><code class="command-code">devmgmt.msc</code></div>
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Управление дисками</h3><p>Разметка, форматирование, сжатие томов</p></div><code class="command-code">diskmgmt.msc</code></div>
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Службы Windows</h3><p>Управление фоновыми службами</p></div><code class="command-code">services.msc</code></div>
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр событий</h3><p>Системные логи и журналы ошибок</p></div><code class="command-code">eventvwr.msc</code></div>
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Управление компьютером</h3><p>Общая консоль администрирования</p></div><code class="command-code">compmgmt.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Диспетчер устройств</h3><p>Управление железом и драйверами</p></div><code class="command-code">devmgmt.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Управление дисками</h3><p>Разметка, форматирование, сжатие томов</p></div><code class="command-code">diskmgmt.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Службы Windows</h3><p>Управление фоновыми службами</p></div><code class="command-code">services.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр событий</h3><p>Системные логи и журналы ошибок</p></div><code class="command-code">eventvwr.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Панель управления</h3><p>Классическая панель управления Windows</p></div><code class="command-code">control</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Редактор реестра</h3><p>Низкоуровневые настройки ОС</p></div><code class="command-code">regedit</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Групповая политика</h3><p>Настройка политик безопасности (Pro/Enterprise)</p></div><code class="command-code">gpedit.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Свойства системы</h3><p>Имя компьютера, переменные среды, быстродействие</p></div><code class="command-code">sysdm.cpl</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Сетевые подключения</h3><p>Управление сетевыми адаптерами</p></div><code class="command-code">ncpa.cpl</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Программы и компоненты</h3><p>Удаление и изменение установленного ПО</p></div><code class="command-code">appwiz.cpl</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Конфигурация системы</h3><p>Настройка автозагрузки и служб (MSConfig)</p></div><code class="command-code">msconfig</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Диспетчер задач</h3><p>Окно мониторинга ресурсов и процессов</p></div><code class="command-code">taskmgr</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Очистка диска</h3><p>Удаление временных файлов системы</p></div><code class="command-code">cleanmgr</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Учётные записи пользователей</h3><p>Расширенное управление аккаунтами</p></div><code class="command-code">netplwiz</code></div>
+        <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Временные файлы пользователя</h3><p>Быстрый переход в папку Temp залогиненного юзера</p></div><code class="command-code">%temp%</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Папка Автозагрузки</h3><p>Открыть системный каталог ярлыков автозапуска</p></div><code class="command-code">shell:startup</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Монитор ресурсов</h3><p>Детализированный анализ ЦП, Диска, Сети и Памяти</p></div><code class="command-code">resmon</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Диагностика DirectX</h3><p>Сведения о видеокарте, экранах и звуковых устройствах</p></div><code class="command-code">dxdiag</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Экранная клавиатура</h3><p>Быстрый запуск виртуальной клавиатуры</p></div><code class="command-code">osk</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Управление компьютерами и дисками</h3><p>Открыть консоль управления ПК, службами и дисками</p></div><code class="command-code">compmgmt.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Локальные группы и пользователи</h3><p>Управление локальными учетными записями</p></div><code class="command-code">lusrmgr.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Очистка диска</h3><p>Запуск встроенной утилиты удаления системного мусора</p></div><code class="command-code">cleanmgr</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр событий</h3><p>Журнал системных ошибок и событий Windows</p></div><code class="command-code">eventvwr.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Настройка производительности</h3><p>Визуальные эффекты, виртуальная память (файл подкачки)</p></div><code class="command-code">SystemPropertiesPerformance.exe</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Управление сертификатами</h3><p>Просмотр и импорт системных сертификатов пользователя</p></div><code class="command-code">certmgr.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Планировщик заданий</h3><p>Управление автозапуском скриптов и задач по расписанию</p></div><code class="command-code">taskschd.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Редактор локальной политики</h3><p>Групповые политики безопасности и ограничений</p></div><code class="command-code">secpol.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Общие папки</h3><p>Управление открытыми сетевыми ресурсами и сессиями</p></div><code class="command-code">fsmgmt.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Управление дисками</h3><p>Форматирование, сжатие и изменение букв разделов</p></div><code class="command-code">diskmgmt.msc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Свойства брандмауэра</h3><p>Быстрый доступ к окну сетевого экрана</p></div><code class="command-code">firewall.cpl</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Настройка звука</h3><p>Классическое окно аудиоустройств и микрофонов</p></div><code class="command-code">mmsys.cpl</code></div>
+</div>
+      </section>
+
+      <section id="cmd" class="tab-content">
+        <h1 class="tab-title">Командная строка (CMD)</h1>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать команду.</p>
+        <div class="commands-grid">
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Проверка системных файлов</h3><p>Сканирование и авто-восстановление целостности OS</p></div><code class="command-code">sfc /scannow</code></div>
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Все параметры сети</h3><p>Выводит IP, MAC, DNS и шлюзы всех адаптеров</p></div><code class="command-code">ipconfig /all</code></div>
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Проверка системных файлов</h3><p>Сканирование и восстановление файлов OS</p></div><code class="command-code">sfc /scannow</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Все параметры сети</h3><p>Выводит IP, MAC, DNS и шлюзы всех адаптеров</p></div><code class="command-code">ipconfig /all</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Очистка кэша DNS</h3><p>Сброс кэша имён DNS</p></div><code class="command-code">ipconfig /flushdns</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Проверка диска на ошибки</h3><p>Сканирование и исправление секторов на C:</p></div><code class="command-code">chkdsk C: /f /r</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Активные сетевые соединения</h3><p>Таблица открытых портов и соединений</p></div><code class="command-code">netstat -ano</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Трассировка маршрута</h3><p>Проверка узлов на пути к серверу</p></div><code class="command-code">tracert google.com</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Завершение процесса</h3><p>Принудительное закрытие программы по PID</p></div><code class="command-code">taskkill /PID 1234 /F</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Показать пароль Wi-Fi</h3><p>Показать сохранённый пароль точки доступа</p></div><code class="command-code">netsh wlan show profile name="SSID" key=clear</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Сброс Winsock и TCP/IP</h3><p>Восстановление сетевых стеков</p></div><code class="command-code">netsh winsock reset</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Таблица маршрутизации</h3><p>Просмотр и редактирование локальных маршрутов</p></div><code class="command-code">route print</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Ассоциации файлов</h3><p>Посмотреть или изменить привязку расширений к программам</p></div><code class="command-code">assoc</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Завершить процесс по имени</h3><p>Закрыть все процессы указанной программы</p></div><code class="command-code">taskkill /IM chrome.exe /F</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Принудительное обновление GPO</h3><p>Мгновенно применить обновленные групповые политики</p></div><code class="command-code">gpupdate /force</code></div>        
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Проверка целостности системы</h3><p>Сканирование и восстановление поврежденных файлов Windows</p></div><code class="command-code">sfc /scannow</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Показать всех пользователей</h3><p>Вывести список локальных учетных записей</p></div><code class="command-code">net user</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Проверить открытые порты</h3><p>Список активных соединений и прослушиваемых портов с PID</p></div><code class="command-code">netstat -ano</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Очистить DNS-кэш</h3><p>Сбросить локальный кэш сопоставления доменов</p></div><code class="command-code">ipconfig /flushdns</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Восстановление реестра и диска</h3><p>Сканирование структуры файловой системы с автоисправлением</p></div><code class="command-code">chkdsk C: /f /r</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Информация о системе</h3><p>Подробный отчет обо всем железе, BIOS и сборке ОС</p></div><code class="command-code">systeminfo</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Сброс IP-адреса</h3><p>Освободить текущий IP, полученный по DHCP</p></div><code class="command-code">ipconfig /release</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Запросить новый IP</h3><p>Обновить сетевой адрес у DHCP-сервера</p></div><code class="command-code">ipconfig /renew</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Экспорт сохраненного Wi-Fi</h3><p>Вывести открытый пароль от конкретной сети</p></div><code class="command-code">netsh wlan show profile name="ИМЯ_СЕТИ" key=clear</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Очистить таблицы ARP</h3><p>Удалить кэш MAC-адресов локальной сети</p></div><code class="command-code">arp -d *</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Трассировка маршрута</h3><p>Пошаговая проверка задержки до узла</p></div><code class="command-code">tracert 8.8.8.8</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Изменение прав доступа (ICACLS)</h3><p>Сбросить и выдать права на папку</p></div><code class="command-code">icacls "C:\Folder" /grant Everyone:F /T</code></div>
+</div>
+      </section>
+
+      <section id="powershell" class="tab-content">
+        <h1 class="tab-title">PowerShell</h1>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p>
+        <div class="commands-grid">
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Восстановление образа DISM</h3><p>Восстанавливает поврежденное хранилище компонентов</p></div><code class="command-code">DISM /Online /Cleanup-Image /RestoreHealth</code></div>
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Восстановление образа DISM</h3><p>Восстановление хранилища компонентов Windows</p></div><code class="command-code">DISM /Online /Cleanup-Image /RestoreHealth</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Обновление всех программ Winget</h3><p>Обновление установленного софта через пакетный менеджер</p></div><code class="command-code">winget upgrade --all</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Подробная информация об ПК</h3><p>Данные обо всем аппаратном и программном обеспечении</p></div><code class="command-code">Get-ComputerInfo</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Удалить встроенные AppX приложения</h3><p>Очистить стандартный софт Windows</p></div><code class="command-code">Get-AppxPackage -AllUsers | Remove-AppxPackage</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Экспорт драйверов системы</h3><p>Создать бэкап всех установленных драйверов</p></div><code class="command-code">Export-WindowsDriver -Online -Destination C:\DriversBackup</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Получить список служб</h3><p>Вывести все запущенные службы системы</p></div><code class="command-code">Get-Service | Where-Object {$_.Status -eq "Running"}</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Проверить доступность порта</h3><p>Проверка TCP-соединения со сторонним сервером и портом</p></div><code class="command-code">Test-NetConnection -ComputerName 8.8.8.8 -Port 53</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Топ процессов по памяти</h3><p>Вывести 5 наиболее прожорливых процессов</p></div><code class="command-code">Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Экспорт списка установленного ПО</h3><p>Сохранить список всех программ в текстовый файл</p></div><code class="command-code">Get-ItemProperty HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* | Select-Object DisplayName | Out-File C:\apps.txt</code></div>        
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Восстановление образа ОС</h3><p>Сканирование и исправление хранилища компонентов DISM</p></div><code class="command-code">Repair-WindowsImage -Online -RestoreHealth</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Перезапуск сетевого адаптера</h3><p>Быстрый сброс и включение Wi-Fi модуля</p></div><code class="command-code">Restart-NetAdapter -Name "Wi-Fi"</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Сбор информации об оборудовании</h3><p>Показать серийный номер материнской платы</p></div><code class="command-code">Get-CimInstance -ClassName Win32_BaseBoard | Select-Object SerialNumber, Product</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Очистить корзину без вопросов</h3><p>Мгновенное удаление всех файлов из корзины</p></div><code class="command-code">Clear-RecycleBin -Force</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Замер времени выполнения команды</h3><p>Проверить скорость работы скрипта или запроса</p></div><code class="command-code">Measure-Command { Get-ChildItem -Path C:\Windows -Recurse }</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Поиск больших файлов</h3><p>Найти файлы на диске C больше 1 гигабайта</p></div><code class="command-code">Get-ChildItem -Path C:\ -Recurse -ErrorAction SilentlyContinue | Where-Object {$_.Length -gt 1GB}</code></div>
+</div>
+      </section>
+
+      <section id="win-hotkeys" class="tab-content">
+        <h1 class="tab-title">Горячие клавиши Windows</h1>
+        <div class="commands-grid">
+          <div class="command-card"><div class="command-info"><h3>Параметры дисплея / Проектор</h3><p>Быстрое переключение режимов 2-х мониторов</p></div><code class="command-code hotkey-badge">Win + P</code></div>
+          <div class="command-card"><div class="command-info"><h3>Параметры дисплея / Проектор</h3><p>Выбор режима отображения на 2-х мониторах</p></div><code class="command-code hotkey-badge">Win + P</code></div>
+<div class="command-card"><div class="command-info"><h3>Быстрое меню администрирования</h3><p>Контекстное меню кнопки Пуск</p></div><code class="command-code hotkey-badge">Win + X</code></div>
+<div class="command-card"><div class="command-info"><h3>Свернуть все окна</h3><p>Мгновенный переход на Рабочий стол</p></div><code class="command-code hotkey-badge">Win + D</code></div>
+<div class="command-card"><div class="command-info"><h3>Диспетчер задач</h3><p>Прямой вызов окна диспетчера</p></div><code class="command-code hotkey-badge">Ctrl + Shift + Esc</code></div>
+<div class="command-card"><div class="command-info"><h3>Заблокировать ПК</h3><p>Быстрая блокировка сеанса пользователя</p></div><code class="command-code hotkey-badge">Win + L</code></div>
+<div class="command-card"><div class="command-info"><h3>История буфера обмена</h3><p>Открыть панель со всеми скопированными текстами</p></div><code class="command-code hotkey-badge">Win + V</code></div>
+<div class="command-card"><div class="command-info"><h3>Скриншот области экрана</h3><p>Инструмент «Ножницы» для снимка фрагмента</p></div><code class="command-code hotkey-badge">Win + Shift + S</code></div>
+        <div class="command-card"><div class="command-info"><h3>Свернуть все окна</h3><p>Мгновенно показать рабочий стол (повторно — вернуть)</p></div><code class="command-code hotkey-badge">Win + D</code></div>
+<div class="command-card"><div class="command-info"><h3>Блокировка ПК</h3><p>Быстро заблокировать учетную запись и выйти на экран входа</p></div><code class="command-code hotkey-badge">Win + L</code></div>
+<div class="command-card"><div class="command-info"><h3>Новый виртуальный рабочий стол</h3><p>Создать дополнительное пространство для окон</p></div><code class="command-code hotkey-badge">Win + Ctrl + D</code></div>
+<div class="command-card"><div class="command-info"><h3>История буфера обмена</h3><p>Открыть панель со списком ранее скопированных текстов/картинок</p></div><code class="command-code hotkey-badge">Win + V</code></div>
+<div class="command-card"><div class="command-info"><h3>Быстрый вызов «Параметров»</h3><p>Открыть системные настройки Windows 10/11</p></div><code class="command-code hotkey-badge">Win + I</code></div>
+<div class="command-card"><div class="command-info"><h3>Переключение виртуальных столов</h3><p>Быстрый переход на соседний рабочий стол</p></div><code class="command-code hotkey-badge">Win + Ctrl + ← / →</code></div>
+<div class="command-card"><div class="command-info"><h3>Прикрепить окно к краю</h3><p>Развернуть текущую программу на пол-экрана</p></div><code class="command-code hotkey-badge">Win + ← / →</code></div>
+<div class="command-card"><div class="command-info"><h3>Закрыть виртуальный стол</h3><p>Удалить текущий активный стол</p></div><code class="command-code hotkey-badge">Win + Ctrl + F4</code></div>
+<div class="command-card"><div class="command-info"><h3>Перезапуск видеодрайвера</h3><p>Сброс графического стека при зависаниях и черном экране</p></div><code class="command-code hotkey-badge">Win + Ctrl + Shift + B</code></div>
+</div>
+      </section>
+    </div>
+
+    <!-- LINUX -->
+    <div id="os-linux" class="os-section">
+      <section id="linux-bash" class="tab-content active">
+        <h1 class="tab-title">Linux: Bash</h1>
+        <div class="commands-grid">
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Обновление пакетов</h3><p>Обновить список пакетов и систему</p></div><code class="command-code">sudo apt update && sudo apt upgrade -y</code></div>
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Обновление пакетов (APT)</h3><p>Обновить списки и установленные программы</p></div><code class="command-code">sudo apt update && sudo apt upgrade -y</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Мониторинг процессов</h3><p>Консольный диспетчер задач</p></div><code class="command-code">htop</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Свободное место на дисках</h3><p>Информация о разделах накопителей</p></div><code class="command-code">df -h</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Размер текущей папки</h3><p>Подсчитать объем файлов в директории</p></div><code class="command-code">du -sh *</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Выдать полные права (777)</h3><p>Разрешить чтение/запись/выполнение всем</p></div><code class="command-code">chmod -R 777 /path/to/dir</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Сменить владельца папки</h3><p>Передать права пользователю и группе</p></div><code class="command-code">chown -R user:group /path/to/dir</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Поиск файлов по имени</h3><p>Найти файл в текущей и вложенных папках</p></div><code class="command-code">find . -name "filename.txt"</code></div>
+        <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Мониторинг сети в реальном времени</h3><p>Утилита отображения загрузки сетевых интерфейсов</p></div><code class="command-code">sudo nload</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр открытых файлов и портов</h3><p>Список процессов, удерживающих файлы или соединения</p></div><code class="command-code">sudo lsof -i :80</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Мониторинг дискового ввода/вывода</h3><p>Просмотр нагрузки на накопители (чтение/запись)</p></div><code class="command-code">sudo iotop</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Тест скорости и потерь сети</h3><p>Продвинутая комбинация ping и traceroute</p></div><code class="command-code">mtr 8.8.8.8</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Мониторинг процесса по имени</h3><p>Динамический просмотр конкретного процесса</p></div><code class="command-code">top -p $(pgrep -d',' nginx)</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Поиск текста в файлах</h3><p>Рекурсивный поиск строки во всех файлах каталога</p></div><code class="command-code">grep -rnw '/path/to/somewhere/' -e 'pattern'</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Размер папок и файлов</h3><p>Наглядный размер подкаталогов текущей директории</p></div><code class="command-code">du -sh *</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Следить за логом в реальном времени</h3><p>Выводить новые строки из файла логов по мере появления</p></div><code class="command-code">tail -f /var/log/syslog</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Рекурсивное удаление папки</h3><p>Принудительно удалить папку со всем содержимым</p></div><code class="command-code">rm -rf /path/to/directory</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Архивация папки в tar.gz</h3><p>Сжать каталог в архив с максимальным сжатием</p></div><code class="command-code">tar -czvf archive.tar.gz /path/to/folder</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Распаковка tar.gz</h3><p>Извлечь все файлы из архива в текущую папку</p></div><code class="command-code">tar -xzvf archive.tar.gz</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Поиск процесса по имени</h3><p>Найти идентификаторы (PID) всех запущенных копий</p></div><code class="command-code">pgrep -l process_name</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Принудительно завершить процесс</h3><p>Жесткая остановка процесса (SIGKILL)</p></div><code class="command-code">kill -9 PID</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Создать символьную ссылку</h3><p>Создать яpлык на файл или директорию</p></div><code class="command-code">ln -s /path/to/target /path/to/link</code></div>
+</div>
+      </section>
+      <section id="linux-sys" class="tab-content"><div class="commands-grid">
+        <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Статус службы (Systemd)</h3><p>Проверить состояние сервиса</p></div><code class="command-code">sudo systemctl status service_name</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Перезапуск службы</h3><p>Перезапустить необходимый демон</p></div><code class="command-code">sudo systemctl restart service_name</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр открытых портов</h3><p>Список слушающих портов и процессов</p></div><code class="command-code">sudo ss -tulnp</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр логов системы</h3><p>Чтение системного журнала journalctl</p></div><code class="command-code">sudo journalctl -xe -u service_name</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Скачивание файла по HTTP</h3><p>Загрузка с сервера в консоли</p></div><code class="command-code">curl -O https://example.com/file.zip</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Анализ открытых портов (ss)</h3><p>Быстрый просмотр слушающих TCP/UDP портов</p></div><code class="command-code">sudo ss -tulpn</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр сетевых интерфесов</h3><p>Вывести IP-адреса, MAC и статус сетевых карт</p></div><code class="command-code">ip a</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Проверить правила фаервола UFW</h3><p>Статус и список разрешенных портов в Ubuntu/Debian</p></div><code class="command-code">sudo ufw status verbose</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Мониторинг дисковой оперативной памяти</h3><p>Детализация использования RAM и Swap в мегабайтах</p></div><code class="command-code">free -m -h</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Проверка DNS через nslookup</h3><p>Узнать IP-адрес домена через системный DNS</p></div><code class="command-code">nslookup domain.com</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Логи службы в реальном времени</h3><p>Непрерывный вывод новых записей из journalctl</p></div><code class="command-code">sudo journalctl -u service_name -f</code></div>
+</div></section>
+      <section id="linux-hotkeys" class="tab-content"><div class="commands-grid">
+        <div class="command-card"><div class="command-info"><h3>Прервать процесс</h3><p>Отправить сигнал SIGINT для остановки текущей команды</p></div><code class="command-code hotkey-badge">Ctrl + C</code></div>
+<div class="command-card"><div class="command-info"><h3>Отправить процесс в фон</h3><p>Приостановить команду и передать в background (SIGTSTP)</p></div><code class="command-code hotkey-badge">Ctrl + Z</code></div>
+<div class="command-card"><div class="command-info"><h3>Очистить экран</h3><p>Быстрая очистка вывода терминала (эквивалент clear)</p></div><code class="command-code hotkey-badge">Ctrl + L</code></div>
+<div class="command-card"><div class="command-info"><h3>Поиск по истории команд</h3><p>Интерактивный обратный поиск по ранее введенным скриптам</p></div><code class="command-code hotkey-badge">Ctrl + R</code></div>
+<div class="command-card"><div class="command-info"><h3>Выход / Конец файла (EOF)</h3><p>Завершить текущую сессию терминала или закрыть ввод</p></div><code class="command-code hotkey-badge">Ctrl + D</code></div>
+<div class="command-card"><div class="command-info"><h3>Удалить строку до начала</h3><p>Стереть всё, что написано слева от курсора</p></div><code class="command-code hotkey-badge">Ctrl + U</code></div>
+<div class="command-card"><div class="command-info"><h3>Удалить слово слева</h3><p>Стереть последнее введенное слово</p></div><code class="command-code hotkey-badge">Ctrl + W</code></div>
+<div class="command-card"><div class="command-info"><h3>Перейти в начало строки</h3><p>Быстро переместить курсор в самое начало</p></div><code class="command-code hotkey-badge">Ctrl + A</code></div>
+<div class="command-card"><div class="command-info"><h3>Перейти в конец строки</h3><p>Быстро переместить курсор в самый конец</p></div><code class="command-code hotkey-badge">Ctrl + E</code></div>
+      <div class="command-card"><div class="command-info"><h3>Удалить от курсора до конца строки</h3><p>Стереть всю правую часть текущей введенной команды</p></div><code class="command-code hotkey-badge">Ctrl + K</code></div>
+<div class="command-card"><div class="command-info"><h3>Вставить удаленный текст</h3><p>Вставить текст, удаленный комбинациями Ctrl+U, Ctrl+K или Ctrl+W</p></div><code class="command-code hotkey-badge">Ctrl + Y</code></div>
+<div class="command-card"><div class="command-info"><h3>Поменять буквы местами</h3><p>Поменять местами символ под курсором и предыдущий</p></div><code class="command-code hotkey-badge">Ctrl + T</code></div>
+<div class="command-card"><div class="command-info"><h3>Переместить курсор на слово назад</h3><p>Перепрыгнуть влево на одно слово</p></div><code class="command-code hotkey-badge">Alt + B</code></div>
+<div class="command-card"><div class="command-info"><h3>Стереть последнее слово</h3><p>Удалить одно слово слева от курсора</p></div><code class="command-code hotkey-badge">Ctrl + W</code></div>
+<div class="command-card"><div class="command-info"><h3>Очистить всю строку</h3><p>Удалить всё, что написано от начала строки до курсора</p></div><code class="command-code hotkey-badge">Ctrl + U</code></div>
+<div class="command-card"><div class="command-info"><h3>Перейти в начало строки</h3><p>Мгновенно сдвинуть курсор в самое начало</p></div><code class="command-code hotkey-badge">Ctrl + A</code></div>
+<div class="command-card"><div class="command-info"><h3>Перейти в конец строки</h3><p>Мгновенно сдвинуть курсор в самый конец</p></div><code class="command-code hotkey-badge">Ctrl + E</code></div>
+</div></section>
+    </div>
+
+    <!-- MACOS -->
+    <div id="os-macos" class="os-section">
+      <section id="mac-terminal" class="tab-content active">
+        <div class="commands-grid">
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Показать скрытые файлы</h3><p>Включить отображение в Finder</p></div><code class="command-code">defaults write com.apple.finder AppleShowAllFiles YES && killall Finder</code></div>
+          <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Показать скрытые файлы</h3><p>Включить отображение системных файлов в Finder</p></div><code class="command-code">defaults write com.apple.finder AppleShowAllFiles YES && killall Finder</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Скрыть скрытые файлы</h3><p>Вернуть стандартный вид Finder</p></div><code class="command-code">defaults write com.apple.finder AppleShowAllFiles NO && killall Finder</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Установка пакета (Homebrew)</h3><p>Менеджер пакетов для macOS</p></div><code class="command-code">brew install package_name</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Сброс кэша DNS на Mac</h3><p>Очистка локального резолвера</p></div><code class="command-code">sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Запретить спящий режим</h3><p>Утилита Caffeinate для поддержания работы</p></div><code class="command-code">caffeinate -u -t 3600</code></div>
+    <div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Очистить DNS-кэш macOS</h3><p>Сбросить локальное сопоставление доменных имен</p></div><code class="command-code">sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Показать скрытые файлы в Finder</h3><p>Включить отображение системных и скрытых папок</p></div><code class="command-code">defaults write com.apple.finder AppleShowAllFiles YES; killall Finder</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Запретить спящий режим</h3><p>Утилита caffeinate для предотвращения сна во время работы</p></div><code class="command-code">caffeinate -i</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Измерить скорость сети через сетевой порт</h3><p>Информация о статусе и скорости Wi-Fi подключения</p></div><code class="command-code">/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport -I</code></div>    
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Удаление изоляции приложений</h3><p>Снять ошибку «Программа повреждена» для загруженного ПО</p></div><code class="command-code">sudo xattr -rd com.apple.quarantine /Applications/AppName.app</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Очистить оперативный кэш</h3><p>Принудительно очистить системную память (purge)</p></div><code class="command-code">sudo purge</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Перезапустить рабочий стол и Dock</h3><p>Сбросить и перезапустить нижнюю панель Dock</p></div><code class="command-code">killall Dock</code></div>
+<div class="command-card copyable" onclick="copyCode(this)"><div class="command-info"><h3>Показать свободный диск</h3><p>Вывести объём свободного места на накопителях</p></div><code class="command-code">df -h</code></div>
+</div>
+      </section>
+      <section id="mac-hotkeys" class="tab-content"><div class="commands-grid">
+<div class="command-card"><div class="command-info"><h3>Скриншот всего экрана</h3><p>Быстро сохранить полный снимок экрана в файл</p></div><code class="command-code hotkey-badge">Cmd + Shift + 3</code></div>
+<div class="command-card"><div class="command-info"><h3>Принудительное закрытие окна</h3><p>Закрыть активное приложение (Force Quit)</p></div><code class="command-code hotkey-badge">Cmd + Option + Esc</code></div>
+<div class="command-card"><div class="command-info"><h3>Скрыть активное окно</h3><p>Мгновенно спрятать текущее приложение</p></div><code class="command-code hotkey-badge">Cmd + H</code></div>
+<div class="command-card"><div class="command-info"><h3>Быстрый просмотр (Quick Look)</h3><p>Предпросмотр выделенного файла без открытия</p></div><code class="command-code hotkey-badge">Пробел</code></div>      
+<div class="command-card"><div class="command-info"><h3>Скриншот области или окна</h3><p>Открыть инструмент выделения фрагмента экрана</p></div><code class="command-code hotkey-badge">Cmd + Shift + 4</code></div>
+<div class="command-card"><div class="command-info"><h3>Поиск Spotlight</h3><p>Быстрый запуск программ, файлов и вычислений</p></div><code class="command-code hotkey-badge">Cmd + Пробел</code></div>
+<div class="command-card"><div class="command-info"><h3>Загрузить папки / Выбросить диск</h3><p>Перейти в папку приложений в Finder</p></div><code class="command-code hotkey-badge">Cmd + Shift + A</code></div>
+<div class="command-card"><div class="command-info"><h3>Переключение между окнами программы</h3><p>Перейти на другое окно того же активного приложения</p></div><code class="command-code hotkey-badge">Cmd + `</code></div>
+<div class="command-card"><div class="command-info"><h3>Мгновенная блокировка экрана</h3><p>Заблокировать сессию без ухода в спящий режим</p></div><code class="command-code hotkey-badge">Cmd + Ctrl + Q</code></div>
+<div class="command-card"><div class="command-info"><h3>Принудительное завершение</h3><p>Открыть диалоговое окно аварийного закрытия программ</p></div><code class="command-code hotkey-badge">Cmd + Option + Esc</code></div>
+<div class="command-card"><div class="command-info"><h3>Удалить файл мимо корзины</h3><p>Безвозвратное удаление выделенного файла в Finder</p></div><code class="command-code hotkey-badge">Cmd + Option + Delete</code></div>
+<div class="command-card"><div class="command-info"><h3>Скрыть все остальные окна</h3><p>Оставить на экране только текущую программу</p></div><code class="command-code hotkey-badge">Cmd + Option + H</code></div>
+</div></section>
+    </div>
+  </main>
+
+  <div id="toast">Скопировано в буфер обмена!</div>
+
+  <script>
+    let currentOS = 'windows';
+    let currentTabId = 'win-r';
+    let lastSentQuery = ""; // Чтобы не спамить в TG одинаковыми запросами
+
+    /* === МОДАЛКИ === */
+    function openAboutModal() {
+      document.getElementById('about-modal').classList.add('active');
+    }
+    function closeAboutModal() {
+      document.getElementById('about-modal').classList.remove('active');
+    }
+
+    function openOsSelectModal() {
+      document.getElementById('os-modal').classList.add('active');
+    }
+    function closeOsModal() {
+      document.getElementById('os-modal').classList.remove('active');
+    }
+
+    /* === ВЫБОР ОС === */
+    function selectOS(osName) {
+      currentOS = osName;
+      closeOsModal();
+      
+      document.getElementById('welcome-screen').style.display = 'none';
+      document.body.classList.add('app-active');
+
+      const osNamesMap = { 'windows': 'Windows', 'linux': 'Linux', 'macos': 'macOS' };
+      document.getElementById('current-os-badge').innerText = `ОС: ${osNamesMap[osName]}`;
+
+      document.querySelectorAll('.os-section').forEach(el => el.classList.remove('active-os'));
+      document.querySelectorAll('.os-nav').forEach(el => el.style.display = 'none');
+
+      document.getElementById(`os-${osName}`).classList.add('active-os');
+      document.getElementById(`nav-${osName}`).style.display = 'flex';
+
+      const activeNav = document.getElementById(`nav-${osName}`);
+      const firstBtn = activeNav.querySelector('.nav-btn');
+      if (firstBtn) {
+        const firstTabId = firstBtn.getAttribute('onclick').match(/'([^']+)'/)[1];
+        switchTab(firstTabId, firstBtn);
+      }
+    }
+
+    /* === ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК === */
+    function switchTab(tabId, btnElement) {
+      currentTabId = tabId;
+
+      const activeOsSection = document.getElementById(`os-${currentOS}`);
+      activeOsSection.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+
+      const activeNav = document.getElementById(`nav-${currentOS}`);
+      activeNav.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
+
+      clearSearch();
+    }
+
+    /* === СМАРТ-ШАПКА === */
+    let lastScrollTop = 0;
+    const header = document.getElementById('header');
+
+    window.addEventListener('scroll', () => {
+      let currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+      if (currentScroll < 0) return;
+
+      if (currentScroll > lastScrollTop && currentScroll > 100) {
+        header.classList.add('header-hidden');
+      } else {
+        header.classList.remove('header-hidden');
+      }
+      lastScrollTop = currentScroll;
+    });
+
+    /* === КОПИРОВАНИЕ И TOAST === */
+    function copyCode(cardElement) {
+      const codeText = cardElement.querySelector('.command-code').innerText;
+      navigator.clipboard.writeText(codeText).then(() => {
+        showToast(`Скопировано: ${codeText}`);
+      });
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.innerText = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    /* === УМНЫЙ НЕЧЕТКИЙ ПОИСК И УВЕДОМЛЕНИЯ В TELEGRAM === */
+    function filterCommands() {
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const query = searchInput.value.trim();
+      
+      clearBtn.classList.toggle('visible', query.length > 0);
+
+      const activeSection = document.getElementById(currentTabId);
+      const grid = activeSection.querySelector('.commands-grid');
+      const cards = Array.from(grid.querySelectorAll('.command-card'));
+
+      // Удаляем прошлый блок с фидбеком если был
+      const existingFeedback = activeSection.querySelector('.search-feedback');
+      if (existingFeedback) existingFeedback.remove();
+
+      if (!query) {
+        cards.forEach(card => card.style.display = 'flex');
+        return;
+      }
+
+      // Собираем данные карточек текущей вкладки для Fuse.js
+      const cardsData = cards.map((card, index) => ({
+        index,
+        title: card.querySelector('h3') ? card.querySelector('h3').innerText : '',
+        desc: card.querySelector('p') ? card.querySelector('p').innerText : '',
+        code: card.querySelector('.command-code') ? card.querySelector('.command-code').innerText : ''
+      }));
+
+      // Выполняем точный/нечеткий поиск с порогом 0.4
+      const fuse = new Fuse(cardsData, {
+        keys: ['title', 'desc', 'code'],
+        threshold: 0.4,
+        includeScore: true
+      });
+
+      const results = fuse.search(query);
+
+      if (results.length > 0) {
+        // Нашли совпадения
+        cards.forEach(card => card.style.display = 'none');
+        results.forEach(res => {
+          cards[res.item.index].style.display = 'flex';
+        });
+      } else {
+        // Прячем все карточки
+        cards.forEach(card => card.style.display = 'none');
+
+        // Пробуем с более гибким порогом (0.7) чтобы найти "Возможно, вы искали"
+        const softFuse = new Fuse(cardsData, { keys: ['title', 'desc', 'code'], threshold: 0.7 });
+        const softResults = softFuse.search(query);
+
+        const feedbackBlock = document.createElement('div');
+        feedbackBlock.className = 'search-feedback';
+
+        if (softResults.length > 0) {
+          const suggestedTitle = softResults[0].item.title;
+          feedbackBlock.innerHTML = `
+            <p style="font-size: 1.1rem; margin-bottom: 0.4rem;">Ничего точного не найдено.</p>
+            <p style="color: var(--text-muted);">Возможно, вы искали: <span class="suggestion-link" onclick="applySuggestion('${suggestedTitle}')">${suggestedTitle}</span>?</p>
+          `;
+        } else {
+          feedbackBlock.innerHTML = `
+            <p style="font-size: 1.1rem; margin-bottom: 0.4rem;">Команда не найдена 🙁</p>
+            <p style="color: var(--text-muted);">Запрос уже передан администратору. Скоро добавим!</p>
+          `;
+          // Отправка запроса в Telegram
+          if (query !== lastSentQuery && query.length >= 3) {
+            sendTelegramAlert(query);
+            lastSentQuery = query;
+          }
+        }
+        grid.appendChild(feedbackBlock);
+      }
+    }
+
+    function applySuggestion(text) {
+      const searchInput = document.getElementById('searchInput');
+      searchInput.value = text;
+      filterCommands();
+    }
+
+    function clearSearch() {
+      const searchInput = document.getElementById('searchInput');
+      searchInput.value = '';
+      filterCommands();
+    }
+
+    /* === ОТРЕГУЛИРУЙ ТОКЕН И CHAT_ID ДЛЯ TELEGRAM === */
+    async function sendTelegramAlert(queryText) {
+      const BOT_TOKEN = '8798723860:AAFKUDfKqcaIcmQd11Zgavtul6QaWLxmekE'; 
+      const CHAT_ID = '5283759251';
+
+      const text = `⚠️ <b>WinCommands:</b> Пользователь не нашёл команду!\n<b>Запрос:</b> "${queryText}"\n<b>ОС:</b> ${currentOS}`;
+  
+  // Отправляем через публичный прокси, чтобы обойти блокировку соединения
+      const url = `https://corsproxy.io/?${encodeURIComponent(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`)}`;
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+          chat_id: CHAT_ID,
+          text: text,
+          parse_mode: 'HTML'
+        })
+      });
+
+      const data = await response.json();
+      if (!data.ok) {
+        console.error('❌ Ошибка от Telegram API:', data.description);
+      } else {
+        console.log('✅ Сообщение успешно доставлено!');
+      }
+      } catch (err) {
+        console.error('❌ Сетевая ошибка при отправке:', err);
+      }
+  }
+  </script>
+</body>
+</html>
