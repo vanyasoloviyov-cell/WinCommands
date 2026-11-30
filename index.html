@@ -6,6 +6,7 @@
   <title>WinCommands — Справочник команд OS</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f172a'/><rect x='4' y='4' width='56' height='56' rx='12' fill='%231e293b' stroke='%2338bdf8' stroke-width='2'/><path d='M18 22L28 32L18 42' stroke='%2338bdf8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/><path d='M34 42H46' stroke='%2338bdf8' stroke-width='5' stroke-linecap='round'/></svg>">
   <!-- Подключаем библиотеку Fuse.js для умного нечеткого поиска (опечатки) -->
+  <div id="variants-backdrop" onclick="closeVariants()"></div>
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
   <style>
     :root {
@@ -608,6 +609,136 @@
       .welcome-screen .hero-buttons, .hero-bg-decor, body.app-active header, body.app-active main,
       .tab-content, .modal-overlay.active > * { animation: none !important; }
     }
+
+    /* === ПАНЕЛЬ ВАРИАНТОВ: страница уходит, карточка всплывает, варианты падают внутрь === */
+    .command-card { position: relative; }
+    .command-card { transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease; }
+    .variants-btn {
+      padding: 0.3rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--accent-color);
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .variants-btn:hover, .variants-btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent-color); }
+    .command-card.variants-open {
+      z-index: 3100;
+      transform: scale(1.02);
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 24px 60px rgba(0, 0, 0, 0.6);
+      flex-wrap: wrap;
+    }
+    body.variants-mode .command-card:not(.variants-open) { opacity: 0.25; }
+    #variants-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.7);
+      backdrop-filter: blur(3px);
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #variants-backdrop.show { opacity: 1; pointer-events: auto; }
+    .variants-panel {
+      width: 100%;
+      flex-basis: 100%;
+      margin-top: 0.35rem;
+      background: var(--code-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 0.7rem;
+      transform-origin: top center;
+      animation: variantsFall 0.5s ease-out both;
+    }
+    .variants-panel.closing { animation: variantsRise 0.18s ease-in forwards; }
+    @keyframes variantsFall {
+      0% { opacity: 0; transform: translateY(-34px) scale(0.96); }
+      70% { opacity: 1; transform: translateY(4px) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes variantsRise {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-14px); }
+    }
+    .variants-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--accent-color);
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+    .variants-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0.1rem 0.3rem;
+      border-radius: 6px;
+      transition: color 0.2s ease;
+    }
+    .variants-close:hover { color: var(--text-main); }
+    .variant-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.5rem 0.35rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      animation: variantRowFall 0.45s ease-out both;
+    }
+    .variant-row:first-of-type { border-top: none; }
+    @keyframes variantRowFall {
+      0% { opacity: 0; transform: translateY(-18px); }
+      60% { opacity: 1; transform: translateY(2px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .variant-desc { color: var(--text-muted); font-size: 0.8rem; }
+    .variant-code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      color: var(--accent-color);
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      border-radius: 6px;
+      padding: 0.3rem 0.55rem;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+    .variant-copy {
+      align-self: flex-end;
+      padding: 0.25rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent-color);
+      font-size: 0.75rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .variant-copy:hover { background: rgba(56, 189, 248, 0.22); border-color: var(--accent-color); }
+
+    /* === СТИЛЬНОЕ ЗАКРЫТИЕ МОДАЛОК: карточка уходит вниз, фон гаснет === */
+    .modal-overlay.closing { display: flex; animation: overlayOut 0.3s ease forwards; }
+    .modal-overlay.closing > .modal-card { animation: modalOut 0.32s cubic-bezier(0.36, 0, 0.66, -0.56) forwards; }
+    @keyframes overlayOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    @keyframes modalOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(30px) scale(0.94); }
+    }
   </style>
 </head>
 <body>
@@ -801,87 +932,87 @@
         <p class="tab-description">Нажмите на любую карточку, чтобы скопировать команду.</p>
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'base')">Основное</button><button class="sub-btn" onclick="filterSub(this,'sys')">Система</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button><button class="sub-btn" onclick="filterSub(this,'files')">Файлы и папки</button><button class="sub-btn" onclick="filterSub(this,'maint')">Обслуживание и диагностика</button><button class="sub-btn" onclick="filterSub(this,'sec')">Безопасность</button></div>
         <div class="commands-grid">
-          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Проверка системных файлов</h3><p>Сканирование и авто-восстановление целостности OS</p></div><code class="command-code">sfc /scannow</code></div>
-          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Все параметры сети</h3><p>Выводит IP, MAC, DNS и шлюзы всех адаптеров</p></div><code class="command-code">ipconfig /all</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Проверка системных файлов</h3><p>Сканирование и авто-восстановление целостности OS</p></div><code class="command-code">sfc /scannow</code><button class="variants-btn" data-variants="cmd::sfc /scannow" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Все параметры сети</h3><p>Выводит IP, MAC, DNS и шлюзы всех адаптеров</p></div><code class="command-code">ipconfig /all</code><button class="variants-btn" data-variants="cmd::ipconfig /all" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Очистка кэша DNS</h3><p>Сброс кэша имён DNS</p></div><code class="command-code">ipconfig /flushdns</code></div>
-          <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Проверка диска на ошибки</h3><p>Сканирование и исправление секторов на C:</p></div><code class="command-code">chkdsk C: /f /r</code></div>
-          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Активные сетевые соединения</h3><p>Таблица открытых портов и соединений</p></div><code class="command-code">netstat -ano</code></div>
-          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Трассировка маршрута</h3><p>Проверка узлов на пути к серверу</p></div><code class="command-code">tracert google.com</code></div>
-          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Завершение процесса</h3><p>Принудительное закрытие программы по PID</p></div><code class="command-code">taskkill /PID 1234 /F</code></div>
-          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Сброс Winsock и TCP/IP</h3><p>Восстановление сетевых стеков</p></div><code class="command-code">netsh winsock reset</code></div>
-          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Таблица маршрутизации</h3><p>Просмотр и редактирование локальных маршрутов</p></div><code class="command-code">route print</code></div>
+          <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Проверка диска на ошибки</h3><p>Сканирование и исправление секторов на C:</p></div><code class="command-code">chkdsk C: /f /r</code><button class="variants-btn" data-variants="cmd::chkdsk C: /f /r" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Активные сетевые соединения</h3><p>Таблица открытых портов и соединений</p></div><code class="command-code">netstat -ano</code><button class="variants-btn" data-variants="cmd::netstat -ano" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Трассировка маршрута</h3><p>Проверка узлов на пути к серверу</p></div><code class="command-code">tracert google.com</code><button class="variants-btn" data-variants="cmd::tracert google.com" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Завершение процесса</h3><p>Принудительное закрытие программы по PID</p></div><code class="command-code">taskkill /PID 1234 /F</code><button class="variants-btn" data-variants="cmd::taskkill /PID 1234 /F" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Сброс Winsock и TCP/IP</h3><p>Восстановление сетевых стеков</p></div><code class="command-code">netsh winsock reset</code><button class="variants-btn" data-variants="cmd::netsh winsock reset" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Таблица маршрутизации</h3><p>Просмотр и редактирование локальных маршрутов</p></div><code class="command-code">route print</code><button class="variants-btn" data-variants="cmd::route print" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Ассоциации файлов</h3><p>Посмотреть или изменить привязку расширений к программам</p></div><code class="command-code">assoc</code></div>
-          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Завершить процесс по имени</h3><p>Закрыть все процессы указанной программы</p></div><code class="command-code">taskkill /IM chrome.exe /F</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Завершить процесс по имени</h3><p>Закрыть все процессы указанной программы</p></div><code class="command-code">taskkill /IM chrome.exe /F</code><button class="variants-btn" data-variants="cmd::taskkill /IM chrome.exe /F" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Принудительное обновление GPO</h3><p>Мгновенно применить обновленные групповые политики</p></div><code class="command-code">gpupdate /force</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Показать всех пользователей</h3><p>Вывести список локальных учетных записей</p></div><code class="command-code">net user</code></div>
-          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Информация о системе</h3><p>Подробный отчет обо всем железе, BIOS и сборке ОС</p></div><code class="command-code">systeminfo</code></div>
-          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Сброс IP-адреса</h3><p>Освободить текущий IP, полученный по DHCP</p></div><code class="command-code">ipconfig /release</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Показать всех пользователей</h3><p>Вывести список локальных учетных записей</p></div><code class="command-code">net user</code><button class="variants-btn" data-variants="cmd::net user" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Информация о системе</h3><p>Подробный отчет обо всем железе, BIOS и сборке ОС</p></div><code class="command-code">systeminfo</code><button class="variants-btn" data-variants="cmd::systeminfo" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Сброс IP-адреса</h3><p>Освободить текущий IP, полученный по DHCP</p></div><code class="command-code">ipconfig /release</code><button class="variants-btn" data-variants="cmd::ipconfig /release" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Запросить новый IP</h3><p>Обновить сетевой адрес у DHCP-сервера</p></div><code class="command-code">ipconfig /renew</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Экспорт сохраненного Wi-Fi</h3><p>Вывести открытый пароль от конкретной сети</p></div><code class="command-code">netsh wlan show profile name="ИМЯ_СЕТИ" key=clear</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Очистить таблицы ARP</h3><p>Удалить кэш MAC-адресов локальной сети</p></div><code class="command-code">arp -d *</code></div>
-          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Трассировка маршрута</h3><p>Пошаговая проверка задержки до узла</p></div><code class="command-code">tracert 8.8.8.8</code></div>
-          <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Изменение прав доступа (ICACLS)</h3><p>Сбросить и выдать права на папку</p></div><code class="command-code">icacls "C:\Folder" /grant Everyone:F /T</code></div>
-          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Список запущенных процессов</h3><p>Вывести полные имена и PID всех процессов</p></div><code class="command-code">tasklist</code></div>
-          <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Сброс стека TCP/IP</h3><p>Полный сброс параметров IP-протокола</p></div><code class="command-code">netsh int ip reset</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Отчёт о состоянии батареи</h3><p>Генерация подробного HTML-отчета об износе аккумулятора ноутбука</p></div><code class="command-code">powercfg /batteryreport</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Трассировка маршрута</h3><p>Пошаговая проверка задержки до узла</p></div><code class="command-code">tracert 8.8.8.8</code><button class="variants-btn" data-variants="cmd::tracert 8.8.8.8" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Изменение прав доступа (ICACLS)</h3><p>Сбросить и выдать права на папку</p></div><code class="command-code">icacls "C:\Folder" /grant Everyone:F /T</code><button class="variants-btn" data-variants="cmd::icacls &quot;C:\Folder&quot; /grant Everyone:F /T" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Список запущенных процессов</h3><p>Вывести полные имена и PID всех процессов</p></div><code class="command-code">tasklist</code><button class="variants-btn" data-variants="cmd::tasklist" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Сброс стека TCP/IP</h3><p>Полный сброс параметров IP-протокола</p></div><code class="command-code">netsh int ip reset</code><button class="variants-btn" data-variants="cmd::netsh int ip reset" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Отчёт о состоянии батареи</h3><p>Генерация подробного HTML-отчета об износе аккумулятора ноутбука</p></div><code class="command-code">powercfg /batteryreport</code><button class="variants-btn" data-variants="cmd::powercfg /batteryreport" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Консольная утилита Diskpart</h3><p>Низкоуровневая работа с разделами, флешками и дисками</p></div><code class="command-code">diskpart</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Сетевые шары и подключения</h3><p>Просмотр всех расшаренных папок и ресурсов на ПК</p></div><code class="command-code">net share</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Очистка кэша NetBIOS</h3><p>Перезагрузка и очистка таблицы имён NetBIOS</p></div><code class="command-code">nbtstat -R</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Анализ потерь пакетов (Pathping)</h3><p>Комбинация ping и tracert с детальным анализом потерь на узлах</p></div><code class="command-code">pathping 8.8.8.8</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Экспорт списка драйверов</h3><p>Вывод всех установленных сторонних драйверов в систему</p></div><code class="command-code">driverquery /v</code></div>
-        <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Непрерывный пинг</h3><p>Постоянная проверка соединения, остановка по Ctrl + C</p></div><code class="command-code">ping -t 8.8.8.8</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Процессы со службами</h3><p>Показывает службы внутри каждого процесса</p></div><code class="command-code">tasklist /svc</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Задания планировщика</h3><p>Список всех запланированных задач</p></div><code class="command-code">schtasks /query</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Экспорт списка драйверов</h3><p>Вывод всех установленных сторонних драйверов в систему</p></div><code class="command-code">driverquery /v</code><button class="variants-btn" data-variants="cmd::driverquery /v" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+        <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Непрерывный пинг</h3><p>Постоянная проверка соединения, остановка по Ctrl + C</p></div><code class="command-code">ping -t 8.8.8.8</code><button class="variants-btn" data-variants="cmd::ping -t 8.8.8.8" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Процессы со службами</h3><p>Показывает службы внутри каждого процесса</p></div><code class="command-code">tasklist /svc</code><button class="variants-btn" data-variants="cmd::tasklist /svc" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Задания планировщика</h3><p>Список всех запланированных задач</p></div><code class="command-code">schtasks /query</code><button class="variants-btn" data-variants="cmd::schtasks /query" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Состояние Wi-Fi</h3><p>Сила сигнала, SSID и канал текущей сети</p></div><code class="command-code">netsh wlan show interfaces</code></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Зеркальное копирование</h3><p>Надёжное копирование папок с продолжением при сбое</p></div><code class="command-code">robocopy "C:\Src" "D:\Dst" /MIR</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Перезагрузка в WinRE</h3><p>Перезагрузка в среду восстановления Windows</p></div><code class="command-code">shutdown /r /o /t 0</code></div>
-          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Сброс атрибутов файлов</h3><p>Убирает скрытый и системный флаги у файлов</p></div><code class="command-code">attrib -h -r -s /s /d C:\Folder\*.*</code></div>
-          <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Затирание свободного места</h3><p>Перезапись пустого места: удалённые файлы не восстановить</p></div><code class="command-code">cipher /w:C:</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Перезагрузка в WinRE</h3><p>Перезагрузка в среду восстановления Windows</p></div><code class="command-code">shutdown /r /o /t 0</code><button class="variants-btn" data-variants="cmd::shutdown /r /o /t 0" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Сброс атрибутов файлов</h3><p>Убирает скрытый и системный флаги у файлов</p></div><code class="command-code">attrib -h -r -s /s /d C:\Folder\*.*</code><button class="variants-btn" data-variants="cmd::attrib -h -r -s /s /d C:\Folder\*.*" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Затирание свободного места</h3><p>Перезапись пустого места: удалённые файлы не восстановить</p></div><code class="command-code">cipher /w:C:</code><button class="variants-btn" data-variants="cmd::cipher /w:C:" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Параметры Windows</h3><p>Открыть современное приложение «Параметры»</p></div><code class="command-code">start ms-settings:</code></div>
-          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Скачивание файла</h3><p>Встроенный в Windows 10/11 загрузчик curl</p></div><code class="command-code">curl -o file.zip https://site.com/file.zip</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Скачивание файла</h3><p>Встроенный в Windows 10/11 загрузчик curl</p></div><code class="command-code">curl -o file.zip https://site.com/file.zip</code><button class="variants-btn" data-variants="cmd::curl -o file.zip https://site.com/file.zip" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
       <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Информация о пользователе</h3><p>Текущий пользователь, группы и привилегии</p></div><code class="command-code">whoami /all</code></div>
-      <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Проверка без исправления</h3><p>Сканирование целостности системных файлов без ремонта</p></div><code class="command-code">sfc /verifyonly</code></div>
-          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Сохранённые Wi-Fi сети</h3><p>Список профилей беспроводных сетей на ПК</p></div><code class="command-code">netsh wlan show profiles</code></div>
+      <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Проверка без исправления</h3><p>Сканирование целостности системных файлов без ремонта</p></div><code class="command-code">sfc /verifyonly</code><button class="variants-btn" data-variants="cmd::sfc /verifyonly" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Сохранённые Wi-Fi сети</h3><p>Список профилей беспроводных сетей на ПК</p></div><code class="command-code">netsh wlan show profiles</code><button class="variants-btn" data-variants="cmd::netsh wlan show profiles" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Отменить выключение</h3><p>Отмена запущенного таймера перезагрузки или выключения</p></div><code class="command-code">shutdown /a</code></div>
-          <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Состояние брандмауэра</h3><p>Профили защиты и активные правила Firewall</p></div><code class="command-code">netsh advfirewall show allprofiles</code></div>
+          <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Состояние брандмауэра</h3><p>Профили защиты и активные правила Firewall</p></div><code class="command-code">netsh advfirewall show allprofiles</code><button class="variants-btn" data-variants="cmd::netsh advfirewall show allprofiles" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр файла</h3><p>Вывести содержимое текстового файла в консоль</p></div><code class="command-code">type file.txt</code></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Сравнение файлов</h3><p>Построчное сравнение двух файлов</p></div><code class="command-code">fc file1.txt file2.txt</code></div>
-          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Дерево каталогов</h3><p>Иерархия папок и файлов в виде дерева</p></div><code class="command-code">tree C:\Папка</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Автозагрузка в реестре</h3><p>Программы, стартующие вместе с Windows</p></div><code class="command-code">reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</code></div>
-      <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Режимы сна</h3><p>Какие спящие режимы поддерживает ПК</p></div><code class="command-code">powercfg /a</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Дерево каталогов</h3><p>Иерархия папок и файлов в виде дерева</p></div><code class="command-code">tree C:\Папка</code><button class="variants-btn" data-variants="cmd::tree C:\Папка" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Автозагрузка в реестре</h3><p>Программы, стартующие вместе с Windows</p></div><code class="command-code">reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</code><button class="variants-btn" data-variants="cmd::reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+      <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Режимы сна</h3><p>Какие спящие режимы поддерживает ПК</p></div><code class="command-code">powercfg /a</code><button class="variants-btn" data-variants="cmd::powercfg /a" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Отчёт о энергопотреблении</h3><p>Диагностика батареи и режимов питания за минуту</p></div><code class="command-code">powercfg /energy</code></div>
-          <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Проверка диска онлайн</h3><p>Сканирование файловой системы без перезагрузки</p></div><code class="command-code">chkdsk C: /scan</code></div>
+          <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Проверка диска онлайн</h3><p>Сканирование файловой системы без перезагрузки</p></div><code class="command-code">chkdsk C: /scan</code><button class="variants-btn" data-variants="cmd::chkdsk C: /scan" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Типы файлов</h3><p>Какие программы открывают расширения</p></div><code class="command-code">ftype</code></div>
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>История сессии</h3><p>Список команд текущей сессии консоли</p></div><code class="command-code">doskey /history</code></div>
-          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Символическая ссылка</h3><p>Создание ярлыка-ссылки на папку или файл</p></div><code class="command-code">mklink Ссылка Цель</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Символическая ссылка</h3><p>Создание ярлыка-ссылки на папку или файл</p></div><code class="command-code">mklink Ссылка Цель</code><button class="variants-btn" data-variants="cmd::mklink Ссылка Цель" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Вывод в буфер</h3><p>Результат команды сразу в буфер обмена</p></div><code class="command-code">dir | clip</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Статистика интерфейса</h3><p>Счётчики ошибок и трафика адаптеров</p></div><code class="command-code">netstat -e</code></div>
-      <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Выключение компьютера</h3><p>Немедленное выключение без таймера</p></div><code class="command-code">shutdown /s /t 0</code></div>
+      <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Выключение компьютера</h3><p>Немедленное выключение без таймера</p></div><code class="command-code">shutdown /s /t 0</code><button class="variants-btn" data-variants="cmd::shutdown /s /t 0" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Кэш DNS</h3><p>Показать сохранённые DNS-запросы системы</p></div><code class="command-code">ipconfig /displaydns</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>ARP-таблица</h3><p>IP и MAC соседей в локальной сети</p></div><code class="command-code">arp -a</code></div>
-          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Резолвинг домена</h3><p>Узнать IP-адрес сайта через DNS</p></div><code class="command-code">nslookup домен.com</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Резолвинг домена</h3><p>Узнать IP-адрес сайта через DNS</p></div><code class="command-code">nslookup домен.com</code><button class="variants-btn" data-variants="cmd::nslookup домен.com" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Сетевые диски</h3><p>Подключённые сетевые папки и шары</p></div><code class="command-code">net use</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Переменные окружения</h3><p>Все переменные текущей сессии консоли</p></div><code class="command-code">set</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Переменные окружения</h3><p>Все переменные текущей сессии консоли</p></div><code class="command-code">set</code><button class="variants-btn" data-variants="cmd::set" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Поиск программы</h3><p>Найти исполняемый файл по переменной PATH</p></div><code class="command-code">where имя_программы</code></div>
           <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Хэш файла</h3><p>Контрольная сумма SHA256 для проверки подлинности</p></div><code class="command-code">certutil -hashfile file.txt SHA256</code></div>
-          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Кто слушает порт</h3><p>Найти процесс, занявший порт 80</p></div><code class="command-code">netstat -ano | findstr :80</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Кто слушает порт</h3><p>Найти процесс, занявший порт 80</p></div><code class="command-code">netstat -ano | findstr :80</code><button class="variants-btn" data-variants="cmd::netstat -ano | findstr :80" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Цвет консоли</h3><p>Сменить цвет текста и фона CMD</p></div><code class="command-code">color 0A</code></div>
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Очистить экран</h3><p>Сбросить содержимое консоли</p></div><code class="command-code">cls</code></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Каталог выше</h3><p>Подняться на уровень вверх по папкам</p></div><code class="command-code">cd ..</code></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Новая папка</h3><p>Создать папку в текущем каталоге</p></div><code class="command-code">mkdir НоваяПапка</code></div>
-          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Удалить файл</h3><p>Удаление файла без попадания в корзину</p></div><code class="command-code">del файл.txt</code></div>
-          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Копировать файл</h3><p>Создать копию файла с новым именем</p></div><code class="command-code">copy файл1.txt файл2.txt</code></div>
-          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Переместить файл</h3><p>Перенести файл в другую папку</p></div><code class="command-code">move файл.txt D:\</code></div>
-          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Удалить папку</h3><p>Удалить папку со всем её содержимым</p></div><code class="command-code">rmdir /s Папка</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Удалить файл</h3><p>Удаление файла без попадания в корзину</p></div><code class="command-code">del файл.txt</code><button class="variants-btn" data-variants="cmd::del файл.txt" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Копировать файл</h3><p>Создать копию файла с новым именем</p></div><code class="command-code">copy файл1.txt файл2.txt</code><button class="variants-btn" data-variants="cmd::copy файл1.txt файл2.txt" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Переместить файл</h3><p>Перенести файл в другую папку</p></div><code class="command-code">move файл.txt D:\</code><button class="variants-btn" data-variants="cmd::move файл.txt D:\" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Удалить папку</h3><p>Удалить папку со всем её содержимым</p></div><code class="command-code">rmdir /s Папка</code><button class="variants-btn" data-variants="cmd::rmdir /s Папка" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Имя компьютера</h3><p>Имя ПК в локальной сети</p></div><code class="command-code">hostname</code></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Версия Windows</h3><p>Номер версии ОС в консоли</p></div><code class="command-code">ver</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Название процессора</h3><p>Модель CPU без сторонних программ</p></div><code class="command-code">wmic cpu get name</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Название процессора</h3><p>Модель CPU без сторонних программ</p></div><code class="command-code">wmic cpu get name</code><button class="variants-btn" data-variants="cmd::wmic cpu get name" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Список драйверов</h3><p>Все установленные драйверы устройств</p></div><code class="command-code">driverquery</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Состояние службы</h3><p>Подробный статус службы Windows</p></div><code class="command-code">sc query</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Состояние службы</h3><p>Подробный статус службы Windows</p></div><code class="command-code">sc query</code><button class="variants-btn" data-variants="cmd::sc query" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Запущенные службы</h3><p>Список активных служб системы</p></div><code class="command-code">net start</code></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Остановить службу</h3><p>Завершить работу указанной службы</p></div><code class="command-code">net stop имя_службы</code></div>
-          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>MAC-адреса</h3><p>Физические адреса сетевых адаптеров</p></div><code class="command-code">getmac</code></div>
-          <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Проверка диска</h3><p>Поиск и исправление ошибок файловой системы</p></div><code class="command-code">chkdsk C: /f</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>MAC-адреса</h3><p>Физические адреса сетевых адаптеров</p></div><code class="command-code">getmac</code><button class="variants-btn" data-variants="cmd::getmac" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+          <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Проверка диска</h3><p>Поиск и исправление ошибок файловой системы</p></div><code class="command-code">chkdsk C: /f</code><button class="variants-btn" data-variants="cmd::chkdsk C: /f" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
       </div>
       </section>
 
@@ -891,13 +1022,13 @@
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'base')">Основное</button><button class="sub-btn" onclick="filterSub(this,'sys')">Система</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button><button class="sub-btn" onclick="filterSub(this,'files')">Файлы и папки</button><button class="sub-btn" onclick="filterSub(this,'maint')">Обслуживание и диагностика</button><button class="sub-btn" onclick="filterSub(this,'sec')">Безопасность</button><button class="sub-btn" onclick="filterSub(this,'apps')">Приложения и обновления</button><button class="sub-btn" onclick="filterSub(this,'proc')">Процессы</button></div>
         <div class="commands-grid">
           <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Восстановление образа DISM</h3><p>Восстанавливает поврежденное хранилище компонентов</p></div><code class="command-code">DISM /Online /Cleanup-Image /RestoreHealth</code></div>
-          <div class="command-card copyable" data-cat="apps" onclick="copyCode(this)"><div class="command-info"><h3>Обновление всех программ Winget</h3><p>Обновление установленного софта через пакетный менеджер</p></div><code class="command-code">winget upgrade --all</code></div>
+          <div class="command-card copyable" data-cat="apps" onclick="copyCode(this)"><div class="command-info"><h3>Обновление всех программ Winget</h3><p>Обновление установленного софта через пакетный менеджер</p></div><code class="command-code">winget upgrade --all</code><button class="variants-btn" data-variants="powershell::winget upgrade --all" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Подробная информация об ПК</h3><p>Данные обо всем аппаратном и программном обеспечении</p></div><code class="command-code">Get-ComputerInfo</code></div>
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Удалить встроенные AppX приложения</h3><p>Очистить стандартный софт Windows</p></div><code class="command-code">Get-AppxPackage -AllUsers | Remove-AppxPackage</code></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Экспорт драйверов системы</h3><p>Создать бэкап всех установленных драйверов</p></div><code class="command-code">Export-WindowsDriver -Online -Destination C:\DriversBackup</code></div>
-          <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Получить список служб</h3><p>Вывести все запущенные службы системы</p></div><code class="command-code">Get-Service | Where-Object {$_.Status -eq "Running"}</code></div>
+          <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Получить список служб</h3><p>Вывести все запущенные службы системы</p></div><code class="command-code">Get-Service | Where-Object {$_.Status -eq "Running"}</code><button class="variants-btn" data-variants="powershell::Get-Service | Where-Object {$_.Status -eq &quot;Running&quot;}" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Проверить доступность порта</h3><p>Проверка TCP-соединения со сторонним сервером и портом</p></div><code class="command-code">Test-NetConnection -ComputerName 8.8.8.8 -Port 53</code></div>
-          <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Топ процессов по памяти</h3><p>Вывести 5 наиболее прожорливых процессов</p></div><code class="command-code">Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5</code></div>
+          <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Топ процессов по памяти</h3><p>Вывести 5 наиболее прожорливых процессов</p></div><code class="command-code">Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5</code><button class="variants-btn" data-variants="powershell::Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Экспорт списка установленного ПО</h3><p>Сохранить список всех программ в текстовый файл</p></div><code class="command-code">Get-ItemProperty HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* | Select-Object DisplayName | Out-File C:\apps.txt</code></div>        
           <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Восстановление образа ОС</h3><p>Сканирование и исправление хранилища компонентов DISM</p></div><code class="command-code">Repair-WindowsImage -Online -RestoreHealth</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Перезапуск сетевого адаптера</h3><p>Быстрый сброс и включение Wi-Fi модуля</p></div><code class="command-code">Restart-NetAdapter -Name "Wi-Fi"</code></div>
@@ -961,7 +1092,7 @@
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Очистить экран</h3><p>Сброс консоли (аналог cls)</p></div><code class="command-code">Clear-Host</code></div>
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Случайное число</h3><p>Сгенерировать случайное значение</p></div><code class="command-code">Get-Random</code></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Сведения об ОС</h3><p>Версия, память и время загрузки системы</p></div><code class="command-code">Get-CimInstance Win32_OperatingSystem</code></div>
-          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Слушаемые порты</h3><p>Порты в состоянии Listen</p></div><code class="command-code">Get-NetTCPConnection -State Listen</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Слушаемые порты</h3><p>Порты в состоянии Listen</p></div><code class="command-code">Get-NetTCPConnection -State Listen</code><button class="variants-btn" data-variants="powershell::Get-NetTCPConnection -State Listen" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Поиск по файлам</h3><p>Найти текст внутри файлов (аналог grep)</p></div><code class="command-code">Select-String -Path file.txt -Pattern 'текст'</code></div>
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Строки в файле</h3><p>Посчитать строки текстового файла</p></div><code class="command-code">Get-Content file.txt | Measure-Object -Line</code></div>
       </div>
@@ -1026,9 +1157,9 @@
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'base')">Основное</button><button class="sub-btn" onclick="filterSub(this,'files')">Файлы и папки</button><button class="sub-btn" onclick="filterSub(this,'proc')">Процессы</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button></div>
         <div class="commands-grid">
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Обновление пакетов</h3><p>Обновить список пакетов и систему</p></div><code class="command-code">sudo apt update && sudo apt upgrade -y</code></div>
-          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Свободное место на дисках</h3><p>Информация о разделах накопителей</p></div><code class="command-code">df -h</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Свободное место на дисках</h3><p>Информация о разделах накопителей</p></div><code class="command-code">df -h</code><button class="variants-btn" data-variants="linux-bash::df -h" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Размер текущей папки</h3><p>Подсчитать объем файлов в директории</p></div><code class="command-code">du -sh *</code></div>
-          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Выдать полные права (777)</h3><p>Разрешить чтение/запись/выполнение всем</p></div><code class="command-code">chmod -R 777 /path/to/dir</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Выдать полные права (777)</h3><p>Разрешить чтение/запись/выполнение всем</p></div><code class="command-code">chmod -R 777 /path/to/dir</code><button class="variants-btn" data-variants="linux-bash::chmod -R 777 /path/to/dir" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Сменить владельца папки</h3><p>Передать права пользователю и группе</p></div><code class="command-code">chown -R user:group /path/to/dir</code></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Поиск файлов по имени</h3><p>Найти файл в текущей и вложенных папках</p></div><code class="command-code">find . -name "filename.txt"</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Мониторинг сети в реальном времени</h3><p>Утилита отображения загрузки сетевых интерфейсов</p></div><code class="command-code">sudo nload</code></div>
@@ -1039,10 +1170,10 @@
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Поиск текста в файлах</h3><p>Рекурсивный поиск строки во всех файлах каталога</p></div><code class="command-code">grep -rnw '/path/to/somewhere/' -e 'pattern'</code></div>
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Следить за логом в реальном времени</h3><p>Выводить новые строки из файла логов по мере появления</p></div><code class="command-code">tail -f /var/log/syslog</code></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Рекурсивное удаление папки</h3><p>Принудительно удалить папку со всем содержимым</p></div><code class="command-code">rm -rf /path/to/directory</code></div>
-          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Архивация папки в tar.gz</h3><p>Сжать каталог в архив с максимальным сжатием</p></div><code class="command-code">tar -czvf archive.tar.gz /path/to/folder</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Архивация папки в tar.gz</h3><p>Сжать каталог в архив с максимальным сжатием</p></div><code class="command-code">tar -czvf archive.tar.gz /path/to/folder</code><button class="variants-btn" data-variants="linux-bash::tar -czvf archive.tar.gz /path/to/folder" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Распаковка tar.gz</h3><p>Извлечь все файлы из архива в текущую папку</p></div><code class="command-code">tar -xzvf archive.tar.gz</code></div>
           <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Поиск процесса по имени</h3><p>Найти идентификаторы (PID) всех запущенных копий</p></div><code class="command-code">pgrep -l process_name</code></div>
-          <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Принудительно завершить процесс</h3><p>Жесткая остановка процесса (SIGKILL)</p></div><code class="command-code">kill -9 PID</code></div>
+          <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Принудительно завершить процесс</h3><p>Жесткая остановка процесса (SIGKILL)</p></div><code class="command-code">kill -9 PID</code><button class="variants-btn" data-variants="linux-bash::kill -9 PID" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Создать символьную ссылку</h3><p>Создать яpлык на файл или директорию</p></div><code class="command-code">ln -s /path/to/target /path/to/link</code></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Изменение прав доступа (Chmod)</h3><p>Выдать исполняемые права на файл</p></div><code class="command-code">chmod +x script.sh</code></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Изменение владельца (Chown)</h3><p>Сменить владельца и группу для файла/папки</p></div><code class="command-code">sudo chown -R user:group /path/to/target</code></div>
@@ -1116,7 +1247,7 @@
         <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Проверка DNS через nslookup</h3><p>Узнать IP-адрес домена через системный DNS</p></div><code class="command-code">nslookup domain.com</code></div>
         <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Логи службы в реальном времени</h3><p>Непрерывный вывод новых записей из journalctl</p></div><code class="command-code">sudo journalctl -u service_name -f</code></div>
         <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Управление службами (Systemctl)</h3><p>Проверить текущий статус системного домена/сервиса</p></div><code class="command-code">sudo systemctl status service_name</code></div>
-        <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Запуск/Перезапуск службы</h3><p>Перезапустить сервис после изменения конфигурации</p></div><code class="command-code">sudo systemctl restart service_name</code></div>
+        <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Запуск/Перезапуск службы</h3><p>Перезапустить сервис после изменения конфигурации</p></div><code class="command-code">sudo systemctl restart service_name</code><button class="variants-btn" data-variants="linux-sys::sudo systemctl restart service_name" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
         <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Добавить службу в автозагрузку</h3><p>Включить автоматический старт при загрузке OS</p></div><code class="command-code">sudo systemctl enable --now service_name</code></div>
         <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Проверить внешнее подключение (Ping)</h3><p>Отправить 4 ICMP пакета на узел</p></div><code class="command-code">ping -c 4 8.8.8.8</code></div>
         <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Диагностика DNS (Dig)</h3><p>Детальная информация о DNS-записях домена</p></div><code class="command-code">dig domain.com ANY</code></div>
@@ -1129,7 +1260,7 @@
         <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Информация о блочных устройствах</h3><p>Дерево всех дисков, разделов и точек монтирования</p></div><code class="command-code">lsblk</code></div>
       <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Версия ядра</h3><p>Ядро, архитектура и имя хоста</p></div><code class="command-code">uname -a</code></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Версия дистрибутива</h3><p>Название и версия операционной системы</p></div><code class="command-code">cat /etc/os-release</code></div>
-          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Открыть порт</h3><p>Разрешить входящий порт в брандмауэре</p></div><code class="command-code">sudo ufw allow 22</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Открыть порт</h3><p>Разрешить входящий порт в брандмауэре</p></div><code class="command-code">sudo ufw allow 22</code><button class="variants-btn" data-variants="linux-sys::sudo ufw allow 22" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Расписание задач</h3><p>Редактор заданий Cron текущего пользователя</p></div><code class="command-code">crontab -e</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Анализ трафика</h3><p>Перехват пакетов на порту 80</p></div><code class="command-code">sudo tcpdump -i eth0 port 80</code></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Информация о хосте</h3><p>Имя ПК, ОС и ядро (systemd)</p></div><code class="command-code">hostnamectl</code></div>
@@ -1159,7 +1290,7 @@
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>История входов</h3><p>Кто и когда логинился в систему</p></div><code class="command-code">last</code></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Кто в системе</h3><p>Активные пользователи и их задачи</p></div><code class="command-code">w</code></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Ошибки ядра</h3><p>Только сообщения об ошибках из лога</p></div><code class="command-code">sudo dmesg | grep -i error</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Журнал за день</h3><p>Все записи системного журнала за сегодня</p></div><code class="command-code">journalctl --since today</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Журнал за день</h3><p>Все записи системного журнала за сегодня</p></div><code class="command-code">journalctl --since today</code><button class="variants-btn" data-variants="linux-sys::journalctl --since today" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Типы файловых систем</h3><p>Разделы и их форматирование</p></div><code class="command-code">df -T</code></div>
       </div></section>
       <section id="linux-hotkeys" class="tab-content"><div class="commands-grid">
@@ -1223,8 +1354,8 @@
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Сетевые порты</h3><p>MAC-адреса и имена сетевых адаптеров</p></div><code class="command-code">networksetup -listallhardwareports</code></div>
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Автоскрытие Dock</h3><p>Панель Dock скрывается до наведения мыши</p></div><code class="command-code">defaults write com.apple.dock autohide -bool true && killall Dock</code></div>
       <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Список дисков</h3><p>Все диски и разделы с точками монтирования</p></div><code class="command-code">diskutil list</code></div>
-          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Установка обновлений</h3><p>Загрузить и установить все доступные обновления</p></div><code class="command-code">softwareupdate -ia</code></div>
-      <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Поиск пакета</h3><p>Найти приложение в репозитории Homebrew</p></div><code class="command-code">brew search имя_пакета</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Установка обновлений</h3><p>Загрузить и установить все доступные обновления</p></div><code class="command-code">softwareupdate -ia</code><button class="variants-btn" data-variants="mac-terminal::softwareupdate -ia" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
+      <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Поиск пакета</h3><p>Найти приложение в репозитории Homebrew</p></div><code class="command-code">brew search имя_пакета</code><button class="variants-btn" data-variants="mac-terminal::brew search имя_пакета" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Состояние Wi-Fi</h3><p>IP, маска и шлюз интерфейса Wi-Fi</p></div><code class="command-code">networksetup -getinfo "Wi-Fi"</code></div>
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Открыть папку</h3><p>Открыть текущий каталог в Finder</p></div><code class="command-code">open .</code></div>
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Из буфера в файл</h3><p>Сохранить содержимое буфера обмена в файл</p></div><code class="command-code">pbpaste > file.txt</code></div>
@@ -1308,6 +1439,67 @@
     }, { threshold: 0.05, rootMargin: '0px 0px -4% 0px' });
     document.querySelectorAll('.command-card').forEach(function(c) { cardRevealObserver.observe(c); });
 
+    /* === Панель вариантов команды: страница падает в карточку === */
+    const VARIANTS = {"cmd::shutdown /s /t 0": [["Выключить сейчас", "shutdown /s /t 0"], ["Перезагрузить", "shutdown /r /t 0"], ["Гибернация", "shutdown /h"], ["Отложить на 60 секунд", "shutdown /s /t 60"], ["Отменить выключение", "shutdown /a"]], "cmd::shutdown /r /o /t 0": [["Обычная перезагрузка", "shutdown /r /t 0"], ["Выключение", "shutdown /s /t 0"], ["Отмена", "shutdown /a"]], "cmd::sfc /verifyonly": [["Проверить и сразу исправить", "sfc /scannow"], ["Только проверить без исправлений", "sfc /verifyonly"], ["Проверить конкретный файл", "sfc /scanfile=C:\\Windows\\system32\\kernel32.dll"]], "cmd::sfc /scannow": [["Только проверить без исправлений", "sfc /verifyonly"], ["Проверить конкретный файл", "sfc /scanfile=C:\\Windows\\system32\\kernel32.dll"]], "cmd::chkdsk C: /f": [["+ поиск сбойных секторов", "chkdsk C: /f /r"], ["Только проверить без исправлений", "chkdsk C: /scan"], ["С отключением тома", "chkdsk C: /f /x"]], "cmd::chkdsk C: /f /r": [["Быстрая проверка без исправлений", "chkdsk C: /scan"], ["Исправить ошибки без поиска секторов", "chkdsk C: /f"], ["С отключением тома", "chkdsk C: /f /x"]], "cmd::chkdsk C: /scan": [["Исправить ошибки", "chkdsk C: /f"], ["Полная проверка с секторами", "chkdsk C: /f /r"], ["С отключением тома", "chkdsk C: /f /x"]], "cmd::ping -t 8.8.8.8": [["4 пакета и стоп", "ping -n 4 8.8.8.8"], ["Большой пакет 1500 байт", "ping -l 1500 8.8.8.8"], ["Показывать имена вместо IP", "ping -a 8.8.8.8"]], "cmd::tasklist /svc": [["Подробный вывод", "tasklist /v"], ["Только запущенные процессы", "tasklist /fi \"STATUS eq RUNNING\""], ["Список DLL-модулей процесса", "tasklist /m"]], "cmd::tasklist": [["Со службами", "tasklist /svc"], ["Подробный вывод", "tasklist /v"], ["Только запущенные с окном", "tasklist /fi \"STATUS eq RUNNING\""]], "cmd::netstat -ano | findstr :80": [["Все соединения с PID", "netstat -ano"], ["Таблица маршрутов", "netstat -r"], ["Статистика протоколов", "netstat -e"]], "cmd::netstat -ano": [["Кто слушает порт", "netstat -ano | findstr :80"], ["Таблица маршрутов", "netstat -r"], ["Статистика протоколов", "netstat -e"]], "cmd::tracert google.com": [["Без имён — быстрее", "tracert -d google.com"], ["Меньше прыжков", "tracert -h 10 google.com"], ["По IP", "tracert 8.8.8.8"]], "cmd::tracert 8.8.8.8": [["Без имён — быстрее", "tracert -d 8.8.8.8"], ["Меньше прыжков", "tracert -h 10 8.8.8.8"], ["По домену", "tracert google.com"]], "cmd::taskkill /PID 1234 /F": [["По имени процесса", "taskkill /IM chrome.exe /F"], ["С дочерними процессами", "taskkill /PID 1234 /T /F"], ["Мягко завершить", "taskkill /PID 1234"]], "cmd::taskkill /IM chrome.exe /F": [["По PID", "taskkill /PID 1234 /F"], ["Все экземпляры без принудительного закрытия", "taskkill /IM chrome.exe"], ["С дочерними процессами", "taskkill /IM chrome.exe /T /F"]], "cmd::ipconfig /all": [["Сбросить IP-адрес", "ipconfig /release"], ["Запросить новый IP", "ipconfig /renew"], ["Очистить кэш DNS", "ipconfig /flushdns"], ["Краткая сводка", "ipconfig"]], "cmd::ipconfig /release": [["Запросить новый IP", "ipconfig /renew"], ["Сбросить и сразу обновить", "ipconfig /release && ipconfig /renew"]], "cmd::netsh winsock reset": [["Сброс стека TCP/IP", "netsh int ip reset"], ["Сброс настроек прокси", "netsh winhttp reset proxy"], ["Состояние Wi-Fi", "netsh wlan show interfaces"]], "cmd::netsh int ip reset": [["Сброс Winsock", "netsh winsock reset"], ["Обновить IP после сброса", "ipconfig /renew"], ["Список интерфейсов", "netsh interface show interface"]], "cmd::route print": [["Добавить маршрут", "route add 10.0.0.0 mask 255.0.0.0 192.168.1.1"], ["Удалить маршрут", "route delete 10.0.0.0"], ["Только IPv4", "route print -4"]], "cmd::net user": [["Инфо о пользователе", "net user ИмяПользователя"], ["Создать пользователя", "net user ИмяПользователя Пароль /add"], ["Локальные группы", "net localgroup"]], "cmd::systeminfo": [["Только ОС и память", "systeminfo | findstr /C:\"OS Name\" /C:\"Total Physical Memory\""], ["Инфо об удалённом ПК", "systeminfo /s ИМЯ_ПК"], ["Сохранить в файл", "systeminfo > info.txt"]], "cmd::driverquery /v": [["Краткий список", "driverquery"], ["Подписанные драйверы", "driverquery /si"], ["В таблицу CSV", "driverquery /fo csv"]], "cmd::schtasks /query": [["Запустить задачу", "schtasks /run /tn ИМЯ_ЗАДАЧИ"], ["Создать задачу", "schtasks /create /tn ИМЯ /tr notepad.exe /sc daily"], ["Удалить задачу", "schtasks /delete /tn ИМЯ_ЗАДАЧИ /f"]], "cmd::powercfg /a": [["Включить гибернацию", "powercfg /h on"], ["Анализ энергопотребления", "powercfg /energy"], ["Список схем питания", "powercfg /list"]], "cmd::powercfg /batteryreport": [["Анализ энергопотребления", "powercfg /energy"], ["Режимы сна", "powercfg /a"], ["Отчёт об использовании батареи по дням", "powercfg /sleepstudy"]], "cmd::netsh wlan show profiles": [["Пароль сохранённой сети", "netsh wlan show profile name=\"ИМЯ_СЕТИ\" key=clear"], ["Подключиться к сети", "netsh wlan connect name=\"ИМЯ_СЕТИ\""], ["Удалить сохранённую сеть", "netsh wlan delete profile name=\"ИМЯ_СЕТИ\""]], "cmd::netsh advfirewall show allprofiles": [["Включить брандмауэр", "netsh advfirewall set allprofiles state on"], ["Выключить брандмауэр", "netsh advfirewall set allprofiles state off"], ["Сброс правил", "netsh advfirewall reset"]], "cmd::reg query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run": [["Рекурсивный поиск", "reg query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /s"], ["Добавить в автозагрузку", "reg add HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v ИмяПрограммы /t REG_SZ /d \"C:\\путь\\программа.exe\""], ["Удалить из автозагрузки", "reg delete HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v ИмяПрограммы /f"]], "cmd::icacls \"C:\\Folder\" /grant Everyone:F /T": [["Сбросить права на наследуемые", "icacls \"C:\\Folder\" /reset"], ["Запретить доступ", "icacls \"C:\\Folder\" /deny Пользователь:F"], ["Забрать права", "icacls \"C:\\Folder\" /remove Пользователь"]], "cmd::attrib -h -r -s /s /d C:\\Folder\\*.*": [["Скрыть файл", "attrib +h файл.txt"], ["Только чтение", "attrib +r файл.txt"], ["Показать атрибуты файла", "attrib файл.txt"]], "cmd::curl -o file.zip https://site.com/file.zip": [["Только заголовки ответа", "curl -I https://site.com"], ["Следовать редиректам", "curl -L -o file.zip https://site.com/file.zip"], ["Свой заголовок запроса", "curl -H \"Authorization: Bearer ТОКЕН\" https://site.com/api"]], "cmd::cipher /w:C:": [["Зашифровать папку", "cipher /e /s:C:\\Папка"], ["Расшифровать папку", "cipher /d /s:C:\\Папка"], ["Статус шифрования файла", "cipher /c файл.txt"]], "cmd::wmic cpu get name": [["Модели дисков", "wmic diskdrive get model,size"], ["Объём оперативной памяти", "wmic memorychip get capacity"], ["Материнская плата", "wmic baseboard get product,manufacturer"]], "cmd::sc query": [["Запустить службу", "sc start имя_службы"], ["Остановить службу", "sc stop имя_службы"], ["Включить автозапуск", "sc config имя_службы start= auto"], ["Конфигурация службы", "sc qc имя_службы"]], "cmd::getmac": [["Подробно с именами адаптеров", "getmac /v"], ["В таблицу CSV", "getmac /fo csv"]], "cmd::nslookup домен.com": [["DNS-серверы домена", "nslookup -type=NS домен.com"], ["Почтовые серверы", "nslookup -type=MX домен.com"], ["Обратный поиск по IP", "nslookup 8.8.8.8"]], "cmd::tree C:\\Папка": [["С файлами внутри", "tree C:\\Папка /f"], ["Только ASCII-символы", "tree C:\\Папка /a"], ["Сохранить дерево в файл", "tree C:\\Папка > tree.txt"]], "cmd::mklink Ссылка Цель": [["Ссылка на папку", "mklink /D Ссылка Папка"], ["Junction для папки", "mklink /J Ссылка Папка"], ["Жёсткая ссылка на файл", "mklink /H Ссылка файл.txt"]], "cmd::del файл.txt": [["С подтверждением", "del /p файл.txt"], ["Все временные файлы в папке без вопросов", "del /s /q C:\\Папка\\*.tmp"], ["Включая скрытые файлы", "del /a:h файл.txt"]], "cmd::rmdir /s Папка": [["Без подтверждения", "rmdir /s /q Папка"], ["Только пустую папку", "rmdir Папка"]], "cmd::move файл.txt D:\\": [["Перезапись без вопросов", "move /y файл.txt D:\\"], ["Переместить папку", "move Папка D:\\"]], "cmd::copy файл1.txt файл2.txt": [["Папку целиком с подпапками", "xcopy C:\\Папка D:\\Копия /s /e /i"], ["Перезапись без подтверждения", "copy /y файл1.txt файл2.txt"], ["Склеить текстовые файлы", "copy файл1.txt + файл2.txt итог.txt"]], "cmd::set": [["Одна переменная", "set ПЕРЕМЕННАЯ"], ["Постоянная переменная", "setx ПЕРЕМЕННАЯ \"значение\""], ["Значение PATH", "echo %PATH%"]], "powershell::Get-Service | Where-Object {$_.Status -eq \"Running\"}": [["Остановленные службы", "Get-Service | Where-Object {$_.Status -eq \"Stopped\"}"], ["Подробности конкретной службы", "Get-Service имя_службы | Format-List *"], ["Перезапуск службы", "Restart-Service имя_службы"]], "powershell::Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5": [["Топ по процессору", "Get-Process | Sort-Object CPU -Descending | Select-Object -First 5"], ["Топ-10 по памяти", "Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 10"], ["Процессы с окнами", "Get-Process | Where-Object {$_.MainWindowTitle} | Select-Object Name, Id"]], "powershell::Get-NetTCPConnection -State Listen": [["Активные соединения", "Get-NetTCPConnection -State Established"], ["Кто держит порт", "Get-NetTCPConnection -State Listen | Select-Object LocalPort, OwningProcess"], ["UDP-эндпоинты", "Get-NetUDPEndpoint"]], "powershell::winget upgrade --all": [["Что можно обновить", "winget upgrade"], ["Установить программу", "winget install --id AppId -e"], ["Удалить программу", "winget uninstall --id AppId -e"]], "linux-bash::tar -czvf archive.tar.gz /path/to/folder": [["Распаковать архив", "tar -xzvf archive.tar.gz"], ["Посмотреть содержимое", "tar -tzvf archive.tar.gz"], ["Распаковать в папку", "tar -xzvf archive.tar.gz -C /путь/к/папке"]], "linux-bash::chmod -R 777 /path/to/dir": [["Для скриптов и веб", "chmod 755 файл"], ["Для обычных файлов", "chmod 644 файл"], ["Сделать исполняемым", "chmod +x script.sh"], ["Приватный доступ", "chmod 700 папка"]], "linux-bash::kill -9 PID": [["Мягко завершить процесс", "kill -15 PID"], ["По имени процесса", "killall имя_процесса"], ["По шаблону имени", "pkill имя_процесса"]], "linux-bash::df -h": [["Иноды вместо байтов", "df -i"], ["С типами файловых систем", "df -T"], ["Только текущая папка", "df -h ."]], "linux-sys::sudo ufw allow 22": [["Веб-сервер HTTP", "sudo ufw allow 80/tcp"], ["HTTPS", "sudo ufw allow 443/tcp"], ["Удалить правило", "sudo ufw delete allow 22"], ["Запретить порт", "sudo ufw deny 22"]], "linux-sys::sudo systemctl restart service_name": [["Статус службы", "sudo systemctl status service_name"], ["Остановить службу", "sudo systemctl stop service_name"], ["Запустить и в автозагрузку", "sudo systemctl enable --now service_name"]], "linux-sys::journalctl --since today": [["Следить за журналом вживую", "journalctl -f"], ["Журнал конкретной службы", "sudo journalctl -u service_name -f"], ["Только ошибки с загрузки", "journalctl -p err -b"]], "mac-terminal::brew search имя_пакета": [["Установить пакет", "brew install имя_пакета"], ["Обновить Homebrew и пакеты", "brew update && brew upgrade"], ["Удалить пакет", "brew uninstall имя_пакета"], ["Информация о пакете", "brew info имя_пакета"]], "mac-terminal::softwareupdate -ia": [["Список доступных обновлений", "softwareupdate -l"], ["Установить и перезагрузиться", "sudo softwareupdate -ia --restart"], ["История установок", "softwareupdate --history"]]};
+
+    function toggleVariants(btn) {
+      const card = btn.closest('.command-card');
+      if (card.classList.contains('variants-open')) { closeVariants(); return; }
+      closeVariants();
+      const items = VARIANTS[btn.dataset.variants];
+      if (!items) return;
+      const panel = document.createElement('div');
+      panel.className = 'variants-panel';
+      panel.setAttribute('onclick', 'event.stopPropagation()');
+      let html = '<div class="variants-head"><span>Другие варианты команды</span><button class="variants-close" onclick="closeVariants()">\u00d7</button></div>';
+      items.forEach(function(pair, idx) {
+        const desc = pair[0], cmd = pair[1];
+        const attr = cmd.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        const delay = (0.05 + idx * 0.06).toFixed(2);
+        html += '<div class="variant-row" style="animation-delay:' + delay + 's"><span class="variant-desc">' + desc + '</span><code class="variant-code">' + cmd.replace(/</g, '&lt;') + '</code><button class="variant-copy" data-cmd="' + attr + '" onclick="copyVariant(this)">Копировать</button></div>';
+      });
+      panel.innerHTML = html;
+      card.appendChild(panel);
+      card.classList.add('variants-open');
+      document.body.classList.add('variants-mode');
+      btn.classList.add('active');
+      document.getElementById('variants-backdrop').classList.add('show');
+      setTimeout(function() { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+    }
+
+    function closeVariants() {
+      const card = document.querySelector('.command-card.variants-open');
+      if (!card) return;
+      const panel = card.querySelector('.variants-panel');
+      const btn = card.querySelector('.variants-btn');
+      if (panel) panel.classList.add('closing');
+      if (btn) btn.classList.remove('active');
+      document.getElementById('variants-backdrop').classList.remove('show');
+      setTimeout(function() {
+        if (panel) panel.remove();
+        card.classList.remove('variants-open');
+        document.body.classList.remove('variants-mode');
+      }, 180);
+    }
+
+    function copyVariant(btn) {
+      const text = btn.getAttribute('data-cmd');
+      navigator.clipboard.writeText(text).then(function() {
+        showToast('Скопировано: ' + text);
+      });
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeVariants();
+    });
+
+    function animateModalClose(id) {
+      const overlay = document.getElementById(id);
+      if (!overlay || overlay.classList.contains('closing')) return;
+      overlay.classList.add('closing');
+      setTimeout(function() { overlay.classList.remove('active', 'closing'); }, 330);
+    }
+
     let currentOS = 'windows';
     let currentTabId = 'win-r';
     let lastSentQuery = ""; // Чтобы не спамить в TG одинаковыми запросами
@@ -1355,21 +1547,21 @@
       document.getElementById('about-modal').classList.add('active');
     }
     function closeAboutModal() {
-      document.getElementById('about-modal').classList.remove('active');
+      animateModalClose('about-modal');
     }
 
     function openOsSelectModal() {
       document.getElementById('os-modal').classList.add('active');
     }
     function closeOsModal() {
-      document.getElementById('os-modal').classList.remove('active');
+      animateModalClose('os-modal');
     }
 
     function openSuggestModal() {
       document.getElementById('suggest-modal').classList.add('active');
     }
     function closeSuggestModal() {
-      document.getElementById('suggest-modal').classList.remove('active');
+      animateModalClose('suggest-modal');
     }
 
     /* === ВЫБОР ОС === */
