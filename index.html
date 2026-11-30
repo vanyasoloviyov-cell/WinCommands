@@ -441,7 +441,10 @@
       font-family: 'Consolas', 'Courier New', monospace;
       font-size: 0.85rem;
       border: 1px solid rgba(56, 189, 248, 0.2);
-      white-space: nowrap;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      max-width: 100%;
     }
 
     .hotkey-badge {
@@ -498,7 +501,10 @@
       .commands-grid { grid-template-columns: 1fr; }
       .header-top { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
       .command-card { flex-direction: column; align-items: flex-start; }
-      .command-code { width: 100%; text-align: center; }
+      .command-code { width: 100%; text-align: center; font-size: 0.78rem; }
+      .sub-label { width: 100%; margin-right: 0; }
+      .sub-btn { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+      .commands-grid { gap: 0.75rem; }
       #suggest-cmd-btn { bottom: 20px; right: 20px; padding: 0.7rem 1.1rem; font-size: 0.85rem; }
     }
   
@@ -720,6 +726,16 @@
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Шрифты</h3><p>Установка и удаление системных шрифтов</p></div><code class="command-code">control fonts</code></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Управление печатью</h3><p>Очереди принтеров и драйверы печати</p></div><code class="command-code">printmanagement.msc</code></div>
       <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Проводник</h3><p>Открыть окно Проводника с ярлыками Windows</p></div><code class="command-code">explorer</code></div>
+      <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Командная строка</h3><p>Классическая консоль CMD из меню Win + R</p></div><code class="command-code">cmd</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>PowerShell</h3><p>Современная консоль из меню Win + R</p></div><code class="command-code">powershell</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Корзина</h3><p>Открыть корзину напрямую</p></div><code class="command-code">shell:recyclebinfolder</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Настройки мыши</h3><p>Скорость, колёсико и кнопки мыши</p></div><code class="command-code">control mouse</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Настройки клавиатуры</h3><p>Скорость набора и раскладки</p></div><code class="command-code">control keyboard</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Устройства и принтеры</h3><p>Подключённые принтеры и периферия</p></div><code class="command-code">control printers</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Центр мобильности</h3><p>Яркость, звук и батарея для ноутбуков</p></div><code class="command-code">mblctr</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Масштаб экрана</h3><p>Изменение размера текста и элементов</p></div><code class="command-code">dpiscaling</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Параметры дисплея</h3><p>Разрешение и ориентация экрана</p></div><code class="command-code">desk.cpl</code></div>
+          <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Устранение неполадок</h3><p>Встроенные средства диагностики Windows</p></div><code class="command-code">msdt</code></div>
       </div>
       </section>
 
@@ -783,6 +799,32 @@
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Символическая ссылка</h3><p>Создание ярлыка-ссылки на папку или файл</p></div><code class="command-code">mklink Ссылка Цель</code></div>
           <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Вывод в буфер</h3><p>Результат команды сразу в буфер обмена</p></div><code class="command-code">dir | clip</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Статистика интерфейса</h3><p>Счётчики ошибок и трафика адаптеров</p></div><code class="command-code">netstat -e</code></div>
+      <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Выключение компьютера</h3><p>Немедленное выключение без таймера</p></div><code class="command-code">shutdown /s /t 0</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Кэш DNS</h3><p>Показать сохранённые DNS-запросы системы</p></div><code class="command-code">ipconfig /displaydns</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>ARP-таблица</h3><p>IP и MAC соседей в локальной сети</p></div><code class="command-code">arp -a</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Резолвинг домена</h3><p>Узнать IP-адрес сайта через DNS</p></div><code class="command-code">nslookup домен.com</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Сетевые диски</h3><p>Подключённые сетевые папки и шары</p></div><code class="command-code">net use</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Переменные окружения</h3><p>Все переменные текущей сессии консоли</p></div><code class="command-code">set</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Поиск программы</h3><p>Найти исполняемый файл по переменной PATH</p></div><code class="command-code">where имя_программы</code></div>
+          <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Хэш файла</h3><p>Контрольная сумма SHA256 для проверки подлинности</p></div><code class="command-code">certutil -hashfile file.txt SHA256</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Кто слушает порт</h3><p>Найти процесс, занявший порт 80</p></div><code class="command-code">netstat -ano | findstr :80</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Цвет консоли</h3><p>Сменить цвет текста и фона CMD</p></div><code class="command-code">color 0A</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Очистить экран</h3><p>Сбросить содержимое консоли</p></div><code class="command-code">cls</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Каталог выше</h3><p>Подняться на уровень вверх по папкам</p></div><code class="command-code">cd ..</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Новая папка</h3><p>Создать папку в текущем каталоге</p></div><code class="command-code">mkdir НоваяПапка</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Удалить файл</h3><p>Удаление файла без попадания в корзину</p></div><code class="command-code">del файл.txt</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Копировать файл</h3><p>Создать копию файла с новым именем</p></div><code class="command-code">copy файл1.txt файл2.txt</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Переместить файл</h3><p>Перенести файл в другую папку</p></div><code class="command-code">move файл.txt D:\</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Удалить папку</h3><p>Удалить папку со всем её содержимым</p></div><code class="command-code">rmdir /s Папка</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Имя компьютера</h3><p>Имя ПК в локальной сети</p></div><code class="command-code">hostname</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Версия Windows</h3><p>Номер версии ОС в консоли</p></div><code class="command-code">ver</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Название процессора</h3><p>Модель CPU без сторонних программ</p></div><code class="command-code">wmic cpu get name</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Список драйверов</h3><p>Все установленные драйверы устройств</p></div><code class="command-code">driverquery</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Состояние службы</h3><p>Подробный статус службы Windows</p></div><code class="command-code">sc query</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Запущенные службы</h3><p>Список активных служб системы</p></div><code class="command-code">net start</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Остановить службу</h3><p>Завершить работу указанной службы</p></div><code class="command-code">net stop имя_службы</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>MAC-адреса</h3><p>Физические адреса сетевых адаптеров</p></div><code class="command-code">getmac</code></div>
+          <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Проверка диска</h3><p>Поиск и исправление ошибок файловой системы</p></div><code class="command-code">chkdsk C: /f</code></div>
       </div>
       </section>
 
@@ -843,6 +885,28 @@
           <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Автозагрузка пользователя</h3><p>Программы старта для текущего пользователя</p></div><code class="command-code">Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run</code></div>
           <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Зависшие приложения</h3><p>Программы, не отвечающие на запросы</p></div><code class="command-code">Get-Process | Where-Object {$_.Responding -eq $false}</code></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Принтеры</h3><p>Список установленных принтеров</p></div><code class="command-code">Get-Printer</code></div>
+      <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Переменные окружения</h3><p>Список переменных среды Windows</p></div><code class="command-code">Get-ChildItem Env:</code></div>
+          <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Запустить службу</h3><p>Включить остановленную службу</p></div><code class="command-code">Start-Service имя_службы</code></div>
+          <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Остановить службу</h3><p>Выключить работающую службу</p></div><code class="command-code">Stop-Service имя_службы</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Конец файла</h3><p>Последние 20 строк текстового файла</p></div><code class="command-code">Get-Content file.txt -Tail 20</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Видеокарта</h3><p>Модель GPU и версия драйвера</p></div><code class="command-code">Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Переместить файл</h3><p>Перенос файла или папки в новое место</p></div><code class="command-code">Move-Item C:\file.txt D:\Docs\</code></div>
+          <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Хэш файла</h3><p>Вычислить MD5, SHA1 или SHA256 файла</p></div><code class="command-code">Get-FileHash file.txt</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Быстрый пинг</h3><p>4 ICMP-запроса с таймаутом</p></div><code class="command-code">Test-Connection 8.8.8.8 -Count 4</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>DNS-запрос</h3><p>Разрешить домен в IP-адреса</p></div><code class="command-code">Resolve-DnsName google.com</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Обход папок</h3><p>Рекурсивный список с ограничением глубины</p></div><code class="command-code">Get-ChildItem C:\ -Recurse -Depth 1</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Дата и время</h3><p>Текущие системные дата и время</p></div><code class="command-code">Get-Date</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Текущий каталог</h3><p>Путь, где сейчас находится консоль</p></div><code class="command-code">Get-Location</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Сменить каталог</h3><p>Перейти в другую папку (аналог cd)</p></div><code class="command-code">Set-Location C:\Папка</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Свойства файла</h3><p>Размер и дата изменения файла</p></div><code class="command-code">Get-Item file.txt | Select-Object Length, LastWriteTime</code></div>
+          <div class="command-card copyable" data-cat="sec" onclick="copyCode(this)"><div class="command-info"><h3>Профили брандмауэра</h3><p>Статусы доменной, частной и публичной сетей</p></div><code class="command-code">Get-NetFirewallProfile</code></div>
+          <div class="command-card copyable" data-cat="apps" onclick="copyCode(this)"><div class="command-info"><h3>Обновления Windows</h3><p>Список установленных хотфиксов KB</p></div><code class="command-code">Get-HotFix</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Очистить экран</h3><p>Сброс консоли (аналог cls)</p></div><code class="command-code">Clear-Host</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Случайное число</h3><p>Сгенерировать случайное значение</p></div><code class="command-code">Get-Random</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Сведения об ОС</h3><p>Версия, память и время загрузки системы</p></div><code class="command-code">Get-CimInstance Win32_OperatingSystem</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Слушаемые порты</h3><p>Порты в состоянии Listen</p></div><code class="command-code">Get-NetTCPConnection -State Listen</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Поиск по файлам</h3><p>Найти текст внутри файлов (аналог grep)</p></div><code class="command-code">Select-String -Path file.txt -Pattern 'текст'</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Строки в файле</h3><p>Посчитать строки текстового файла</p></div><code class="command-code">Get-Content file.txt | Measure-Object -Line</code></div>
       </div>
       </section>
 
@@ -884,6 +948,16 @@
           <div class="command-card"><div class="command-info"><h3>Макеты прикрепления</h3><p>Панель раскладок привязки окон (Snap Layouts)</p></div><code class="command-code hotkey-badge">Win + Z</code></div>
           <div class="command-card"><div class="command-info"><h3>Удалить в корзину</h3><p>Переместить выбранный файл в корзину</p></div><code class="command-code hotkey-badge">Ctrl + D</code></div>
           <div class="command-card"><div class="command-info"><h3>Область уведомлений</h3><p>Фокус на часы и значки в панели задач</p></div><code class="command-code hotkey-badge">Win + B</code></div>
+      <div class="command-card"><div class="command-info"><h3>Копировать</h3><p>Скопировать выделенный текст или файл</p></div><code class="command-code hotkey-badge">Ctrl + C</code></div>
+          <div class="command-card"><div class="command-info"><h3>Вставить</h3><p>Вставить содержимое буфера обмена</p></div><code class="command-code hotkey-badge">Ctrl + V</code></div>
+          <div class="command-card"><div class="command-info"><h3>Вырезать</h3><p>Вырезать выделенное в буфер обмена</p></div><code class="command-code hotkey-badge">Ctrl + X</code></div>
+          <div class="command-card"><div class="command-info"><h3>Отменить</h3><p>Отменить последнее действие</p></div><code class="command-code hotkey-badge">Ctrl + Z</code></div>
+          <div class="command-card"><div class="command-info"><h3>Выделить всё</h3><p>Выделить весь текст или все файлы</p></div><code class="command-code hotkey-badge">Ctrl + A</code></div>
+          <div class="command-card"><div class="command-info"><h3>Обновить</h3><p>Обновить окно, папку или страницу</p></div><code class="command-code hotkey-badge">F5</code></div>
+          <div class="command-card"><div class="command-info"><h3>Полный экран</h3><p>Развернуть окно на весь экран и обратно</p></div><code class="command-code hotkey-badge">F11</code></div>
+          <div class="command-card"><div class="command-info"><h3>Развернуть / свернуть окно</h3><p>Управление размером активного окна</p></div><code class="command-code hotkey-badge">Win + ↑ / ↓</code></div>
+          
+          <div class="command-card"><div class="command-info"><h3>Повторить</h3><p>Вернуть отменённое действие</p></div><code class="command-code hotkey-badge">Ctrl + Y</code></div>
       </div>
       </section>
     </div>
@@ -947,6 +1021,30 @@
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Смена пароля</h3><p>Изменить пароль текущего пользователя</p></div><code class="command-code">passwd</code></div>
           <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Завершить по имени</h3><p>Остановить все процессы с этим именем</p></div><code class="command-code">killall имя_процесса</code></div>
           <div class="command-card copyable" data-cat="proc" onclick="copyCode(this)"><div class="command-info"><h3>Вернуть из фона</h3><p>Перевести фоновую задачу на передний план</p></div><code class="command-code">fg</code></div>
+      <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Копировать папку</h3><p>Скопировать каталог целиком</p></div><code class="command-code">cp -r исходная назначение</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Переместить файл</h3><p>Переименовать или перенести файл</p></div><code class="command-code">mv старое новое</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Создать папку</h3><p>Создание со всеми родительскими каталогами</p></div><code class="command-code">mkdir -p /путь/к/папке</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Строк в файле</h3><p>Быстрый подсчёт строк через cat</p></div><code class="command-code">cat file.txt | wc -l</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Замена текста</h3><p>Найти и заменить прямо в файле</p></div><code class="command-code">sed -i 's/старое/новое/g' file.txt</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Вырезать колонку</h3><p>Обработка текста по шаблону</p></div><code class="command-code">awk '{print $1}' file.txt</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Заголовки сервера</h3><p>Ответ сервера без тела страницы</p></div><code class="command-code">curl -I сайт.com</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Создать ZIP</h3><p>Упаковать папку в ZIP-архив</p></div><code class="command-code">zip -r архив.zip папка/</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Подробный список</h3><p>Все файлы с размерами и правами</p></div><code class="command-code">ls -lah</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Где я</h3><p>Показать текущий каталог</p></div><code class="command-code">pwd</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Очистить экран</h3><p>Сброс содержимого терминала</p></div><code class="command-code">clear</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Выйти</h3><p>Завершить текущую сессию терминала</p></div><code class="command-code">exit</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Кто я</h3><p>Имя текущего пользователя</p></div><code class="command-code">whoami</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Дата и время</h3><p>Системные дата и время</p></div><code class="command-code">date</code></div>
+          
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Информация о файле</h3><p>Права, время и размер файла</p></div><code class="command-code">stat file.txt</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Тип файла</h3><p>Определить реальное содержимое файла</p></div><code class="command-code">file имя_файла</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Счётчик слов</h3><p>Строки, слова и символы файла</p></div><code class="command-code">wc -l file.txt</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Сортировка</h3><p>Отсортировать строки файла</p></div><code class="command-code">sort file.txt</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Без дублей подряд</h3><p>Убрать повторяющиеся соседние строки</p></div><code class="command-code">uniq file.txt</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Вырезать поле</h3><p>Разбор строк по разделителю</p></div><code class="command-code">cut -d: -f1 /etc/passwd</code></div>
+          <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Переменная окружения</h3><p>Вывести значение переменной</p></div><code class="command-code">echo $HOME</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Имя файла</h3><p>Имя файла без полного пути</p></div><code class="command-code">basename /path/to/file</code></div>
+          <div class="command-card copyable" data-cat="files" onclick="copyCode(this)"><div class="command-info"><h3>Путь до файла</h3><p>Каталог без имени файла</p></div><code class="command-code">dirname /path/to/file</code></div>
       </div>
       </section>
       <section id="linux-sys" class="tab-content">
@@ -989,6 +1087,23 @@
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Температура CPU</h3><p>Показания датчиков температуры и кулеров</p></div><code class="command-code">sensors</code></div>
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Время и часовой пояс</h3><p>Проверка и установка системного времени</p></div><code class="command-code">timedatectl</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Список Wi-Fi сетей</h3><p>Доступные сети и уровень сигнала</p></div><code class="command-code">nmcli device wifi list</code></div>
+      <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Время загрузки</h3><p>Когда система последний раз стартовала</p></div><code class="command-code">who -b</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Здоровье диска</h3><p>Статус S.M.A.R.T. накопителя</p></div><code class="command-code">sudo smartctl -a /dev/sda</code></div>
+          <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Железо вкратце</h3><p>Оборудование одним списком</p></div><code class="command-code">sudo lshw -short</code></div>
+          <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Число ядер</h3><p>Количество логических ядер CPU</p></div><code class="command-code">nproc</code></div>
+          <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Нагрузка дисков</h3><p>Статистика ввода-вывода и CPU</p></div><code class="command-code">iostat</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Соседи сети</h3><p>ARP-таблица локальной сети</p></div><code class="command-code">ip neigh</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Упавшие службы</h3><p>Сервисы со сбоем при загрузке</p></div><code class="command-code">sudo systemctl list-units --failed</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Статус SSH</h3><p>Проверка службы удалённого доступа</p></div><code class="command-code">sudo systemctl status ssh</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Память в МБ</h3><p>Объём ОЗУ в мегабайтах</p></div><code class="command-code">free -m</code></div>
+          <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Устройства PCI</h3><p>Видео, сеть и другое железо шины PCI</p></div><code class="command-code">lspci</code></div>
+          <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Модули ядра</h3><p>Загруженные драйверы системы</p></div><code class="command-code">lsmod</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Аптайм коротко</h3><p>Время работы в читаемом виде</p></div><code class="command-code">uptime -p</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>История входов</h3><p>Кто и когда логинился в систему</p></div><code class="command-code">last</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Кто в системе</h3><p>Активные пользователи и их задачи</p></div><code class="command-code">w</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Ошибки ядра</h3><p>Только сообщения об ошибках из лога</p></div><code class="command-code">sudo dmesg | grep -i error</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Журнал за день</h3><p>Все записи системного журнала за сегодня</p></div><code class="command-code">journalctl --since today</code></div>
+          <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Типы файловых систем</h3><p>Разделы и их форматирование</p></div><code class="command-code">df -T</code></div>
       </div></section>
       <section id="linux-hotkeys" class="tab-content"><div class="commands-grid">
         <div class="command-card"><div class="command-info"><h3>Прервать процесс</h3><p>Отправить сигнал SIGINT для остановки текущей команды</p></div><code class="command-code hotkey-badge">Ctrl + C</code></div>
@@ -1014,6 +1129,10 @@
           <div class="command-card"><div class="command-info"><h3>Следующая команда</h3><p>Пройти вниз по истории команд</p></div><code class="command-code hotkey-badge">Ctrl + N</code></div>
           <div class="command-card"><div class="command-info"><h3>Вырезать слово вперёд</h3><p>Удалить слово от курсора до конца</p></div><code class="command-code hotkey-badge">Alt + D</code></div>
           <div class="command-card"><div class="command-info"><h3>Вырезать слово назад</h3><p>Удалить слово от курсора до начала</p></div><code class="command-code hotkey-badge">Alt + Backspace</code></div>
+      
+          <div class="command-card"><div class="command-info"><h3>Выйти из поиска</h3><p>Покинуть обратный поиск по истории</p></div><code class="command-code hotkey-badge">Ctrl + G</code></div>
+          
+          <div class="command-card"><div class="command-info"><h3>Слова местами</h3><p>Поменять местами два слова у курсора</p></div><code class="command-code hotkey-badge">Alt + T</code></div>
       </div></section>
     </div>
 
@@ -1057,6 +1176,18 @@
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Внешний IP</h3><p>Узнать публичный IP-адрес Mac</p></div><code class="command-code">curl ifconfig.me</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Таблица маршрутов</h3><p>Текущие маршруты и шлюзы сети</p></div><code class="command-code">netstat -rn</code></div>
           <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Открытые порты</h3><p>Какие процессы слушают сетевые порты</p></div><code class="command-code">lsof -i :80</code></div>
+      <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Аптайм</h3><p>Время работы и средняя нагрузка</p></div><code class="command-code">uptime</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Версия macOS</h3><p>Название и сборка системы</p></div><code class="command-code">sw_vers</code></div>
+          <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Железо Mac</h3><p>Модель, CPU, память и серийный номер</p></div><code class="command-code">system_profiler SPHardwareDataType</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Запуск приложения</h3><p>Открыть программу по имени</p></div><code class="command-code">open -a Safari</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Сетевые службы</h3><p>Список всех сетевых интерфейсов Mac</p></div><code class="command-code">networksetup -listallnetworkservices</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Перезапуск Finder</h3><p>Перезагрузить Finder без выхода из системы</p></div><code class="command-code">killall Finder</code></div>
+          <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Скриншот в файл</h3><p>Снимок экрана прямо из терминала</p></div><code class="command-code">screencapture файл.png</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Не спать</h3><p>Не давать Mac уснуть заданное время</p></div><code class="command-code">caffeinate -t 3600</code></div>
+          <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Энергосбережение</h3><p>Настройки сна и батареи</p></div><code class="command-code">pmset -g</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Соединения процессов</h3><p>Какие программы выходят в сеть</p></div><code class="command-code">lsof -i</code></div>
+          <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Сетевой монитор</h3><p>Трафик приложений в реальном времени</p></div><code class="command-code">nettop</code></div>
+          <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Место на диске</h3><p>Занято и свободно на системном томе</p></div><code class="command-code">df -h /</code></div>
       </div>
       </section>
       <section id="mac-hotkeys" class="tab-content"><div class="commands-grid">
@@ -1091,6 +1222,16 @@
           <div class="command-card"><div class="command-info"><h3>Домашняя папка</h3><p>Перейти в личный каталог пользователя</p></div><code class="command-code hotkey-badge">Cmd + Shift + H</code></div>
           <div class="command-card"><div class="command-info"><h3>Mission Control</h3><p>Обзор всех открытых окон и рабочих столов</p></div><code class="command-code hotkey-badge">Ctrl + ↑</code></div>
           <div class="command-card"><div class="command-info"><h3>Виды папок</h3><p>Переключение режима иконок, списков и колонок</p></div><code class="command-code hotkey-badge">Cmd + 1 / 2 / 3</code></div>
+      <div class="command-card"><div class="command-info"><h3>Spotlight</h3><p>Быстрый поиск по всему Mac</p></div><code class="command-code hotkey-badge">Cmd + Space</code></div>
+          <div class="command-card"><div class="command-info"><h3>Новая папка</h3><p>Создать папку в текущем окне Finder</p></div><code class="command-code hotkey-badge">Cmd + Shift + N</code></div>
+          <div class="command-card"><div class="command-info"><h3>В корзину</h3><p>Переместить файл в корзину</p></div><code class="command-code hotkey-badge">Cmd + Delete</code></div>
+          <div class="command-card"><div class="command-info"><h3>Выделить всё</h3><p>Выделить все элементы окна</p></div><code class="command-code hotkey-badge">Cmd + A</code></div>
+          <div class="command-card"><div class="command-info"><h3>Копировать</h3><p>Скопировать выделенное</p></div><code class="command-code hotkey-badge">Cmd + C</code></div>
+          <div class="command-card"><div class="command-info"><h3>Вставить</h3><p>Вставить из буфера обмена</p></div><code class="command-code hotkey-badge">Cmd + V</code></div>
+          <div class="command-card"><div class="command-info"><h3>Вырезать</h3><p>Вырезать выделенное в буфер</p></div><code class="command-code hotkey-badge">Cmd + X</code></div>
+          <div class="command-card"><div class="command-info"><h3>Адресная строка</h3><p>Перейти в адресную строку браузера</p></div><code class="command-code hotkey-badge">Cmd + L</code></div>
+          <div class="command-card"><div class="command-info"><h3>Полный экран</h3><p>Полноэкранный режим приложения</p></div><code class="command-code hotkey-badge">Ctrl + Cmd + F</code></div>
+          <div class="command-card"><div class="command-info"><h3>Сведения о файле</h3><p>Окно свойств файла в Finder</p></div><code class="command-code hotkey-badge">Cmd + I</code></div>
       </div></section>
     </div>
   </main>
