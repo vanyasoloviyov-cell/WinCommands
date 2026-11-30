@@ -393,7 +393,7 @@
 
     .tab-content {
       display: none;
-      animation: fadeIn 0.2s ease;
+      animation: tabIn 0.45s ease;
     }
 
     .tab-content.active { display: block; }
@@ -557,6 +557,58 @@
     /* === ЖЁСТКАЯ АДАПТИВНОСТЬ: КОД ВСЕГДА ПЕРЕНОСИТСЯ, СТРАНИЦА НЕ РАСШИРЯЕТСЯ === */
     .command-card, .command-info, .command-code { min-width: 0; }
     html, body { overflow-x: hidden; }
+
+    /* === ПЛАВНЫЕ ПОЯВЛЕНИЯ И АНИМАЦИИ === */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(22px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes tabIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Приветственный экран: стеклянная панель и её содержимое въезжают по очереди */
+    .welcome-screen .hero-content { animation: fadeUp 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+    .welcome-screen .hero-title { animation: fadeUp 0.6s ease 0.2s backwards; }
+    .welcome-screen .hero-desc { animation: fadeUp 0.6s ease 0.35s backwards; }
+    .welcome-screen .hero-buttons { animation: fadeUp 0.6s ease 0.5s backwards; }
+    .hero-bg-decor { animation: fadeIn 1.2s ease 0.3s backwards; }
+
+    /* Модальные окна (выбор ОС, «О нас», предложение команды): мягкий выезд */
+    .modal-overlay.active > .modal-card { animation: modalIn 0.35s cubic-bezier(0.22, 0.61, 0.36, 1); }
+
+    /* Приложение после выбора ОС: шапка спускается сверху, контент мягко проявляется */
+    body.app-active header { animation: slideDown 0.45s cubic-bezier(0.22, 0.61, 0.36, 1); }
+    body.app-active main { animation: tabIn 0.5s ease; }
+
+    /* Переключение вкладок: плавнее прежнего */
+    .tab-content { animation: tabIn 0.45s ease; }
+
+    /* Карточки команд всплывают при прокрутке (класс anim ставит скрипт) */
+    body.anim .command-card:not(.revealed) { opacity: 0; transform: translateY(16px); }
+    body.anim .command-card.revealed { animation: cardIn 0.5s ease backwards; }
+
+    /* Уважаем настройки системы: меньше движения — всё показываем сразу */
+    @media (prefers-reduced-motion: reduce) {
+      body.anim .command-card:not(.revealed) { opacity: 1; transform: none; }
+      body.anim .command-card.revealed { animation: none; }
+      .welcome-screen .hero-content, .welcome-screen .hero-title, .welcome-screen .hero-desc,
+      .welcome-screen .hero-buttons, .hero-bg-decor, body.app-active header, body.app-active main,
+      .tab-content, .modal-overlay.active > * { animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1245,6 +1297,18 @@
   <div id="toast">Скопировано в буфер обмена!</div>
 
   <script>
+    /* === Плавное появление карточек при прокрутке === */
+    document.body.classList.add('anim');
+    const cardRevealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          cardRevealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.05, rootMargin: '0px 0px -4% 0px' });
+    document.querySelectorAll('.command-card').forEach(function(c) { cardRevealObserver.observe(c); });
+
     let currentOS = 'windows';
     let currentTabId = 'win-r';
     let lastSentQuery = ""; // Чтобы не спамить в TG одинаковыми запросами
