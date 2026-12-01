@@ -3,11 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WinCommands — Справочник команд OS</title>
+  <title>WinCommands — команды и горячие клавиши Windows, Linux и macOS</title>
+
+  <!-- === SEO === -->
+  <meta name="description" content="Более 500 команд и горячих клавиш Windows, Linux и macOS: CMD, PowerShell, Bash, Terminal. Описания на русском, копирование в один клик и мгновенный поиск.">
+  <meta name="keywords" content="команды windows, команды cmd, команды powershell, команды linux, команды bash, команды macos, горячие клавиши windows, горячие клавиши linux, горячие клавиши macos, терминал, командная строка, справочник команд, шпаргалка команд">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://win-commands.ru/">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#0f172a">
+  <!-- Open Graph: превью при отправке ссылки -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://win-commands.ru/">
+  <meta property="og:title" content="WinCommands — справочник команд Windows, Linux и macOS">
+  <meta property="og:description" content="Более 500 команд и горячих клавиш с описаниями на русском, копированием в один клик и мгновенным поиском.">
+  <meta property="og:image" content="https://win-commands.ru/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="WinCommands">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WinCommands — справочник команд Windows, Linux и macOS">
+  <meta name="twitter:description" content="Более 500 команд и горячих клавиш с описаниями на русском, копированием в один клик и мгновенным поиском.">
+  <meta name="twitter:image" content="https://win-commands.ru/og-cover.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Где посмотреть список команд Windows?", "acceptedAnswer": {"@type": "Answer", "text": "На сайте WinCommands откройте вкладку CMD или Win+R — там собраны команды Windows с описаниями на русском и копированием в один клик."}}, {"@type": "Question", "name": "Где найти команды Linux для терминала Bash?", "acceptedAnswer": {"@type": "Answer", "text": "На вкладке Linux сайта WinCommands собраны команды Bash и системные команды Linux с пояснениями."}}, {"@type": "Question", "name": "Какие горячие клавиши есть в Windows, Linux и macOS?", "acceptedAnswer": {"@type": "Answer", "text": "На сайте WinCommands есть отдельные разделы горячих клавиш для Windows, Linux и macOS — с описанием, что делает каждое сочетание."}}]}</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f172a'/><rect x='4' y='4' width='56' height='56' rx='12' fill='%231e293b' stroke='%2338bdf8' stroke-width='2'/><path d='M18 22L28 32L18 42' stroke='%2338bdf8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/><path d='M34 42H46' stroke='%2338bdf8' stroke-width='5' stroke-linecap='round'/></svg>">
   <!-- Подключаем библиотеку Fuse.js для умного нечеткого поиска (опечатки) -->
-  <div id="variants-backdrop" onclick="closeVariants()"></div>
-  <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
   <style>
     :root {
       --bg-color: #0f172a;
@@ -1426,6 +1448,9 @@
 
   <div id="toast">Скопировано в буфер обмена!</div>
 
+    <!-- Подключаем библиотеку Fuse.js для умного нечеткого поиска (опечатки) -->
+  <div id="variants-backdrop" onclick="closeVariants()"></div>
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
   <script>
     /* === Плавное появление карточек при прокрутке === */
     document.body.classList.add('anim');
