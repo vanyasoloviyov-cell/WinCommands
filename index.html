@@ -1204,6 +1204,7 @@
     <div id="os-linux" class="os-section">
       <section id="linux-bash" class="tab-content active">
         <h1 class="tab-title">Linux: Bash</h1>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p>
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'base')">Основное</button><button class="sub-btn" onclick="filterSub(this,'files')">Файлы и папки</button><button class="sub-btn" onclick="filterSub(this,'proc')">Процессы</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button></div>
         <div class="commands-grid">
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Обновление пакетов</h3><p>Обновить список пакетов и систему</p></div><code class="command-code">sudo apt update && sudo apt upgrade -y</code></div>
@@ -1286,6 +1287,8 @@
       </div>
       </section>
       <section id="linux-sys" class="tab-content">
+        <h1 class="tab-title">Linux: Система и сеть</h1>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p>
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'sys')">Система</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button><button class="sub-btn" onclick="filterSub(this,'hw')">Железо и диски</button></div><div class="commands-grid">
         <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр открытых портов</h3><p>Список слушающих портов и процессов</p></div><code class="command-code">sudo ss -tulnp</code></div>
         <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр логов системы</h3><p>Чтение системного журнала journalctl</p></div><code class="command-code">sudo journalctl -xe -u service_name</code></div>
@@ -1344,6 +1347,7 @@
           <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Типы файловых систем</h3><p>Разделы и их форматирование</p></div><code class="command-code">df -T</code></div>
       </div></section>
       <section id="linux-hotkeys" class="tab-content"><div class="commands-grid">
+        <h1 class="tab-title">Горячие клавиши linux</h1>
         <div class="command-card"><div class="command-info"><h3>Прервать процесс</h3><p>Отправить сигнал SIGINT для остановки текущей команды</p></div><code class="command-code hotkey-badge">Ctrl + C</code></div>
         <div class="command-card"><div class="command-info"><h3>Отправить процесс в фон</h3><p>Приостановить команду и передать в background (SIGTSTP)</p></div><code class="command-code hotkey-badge">Ctrl + Z</code></div>
         <div class="command-card"><div class="command-info"><h3>Очистить экран</h3><p>Быстрая очистка вывода терминала (эквивалент clear)</p></div><code class="command-code hotkey-badge">Ctrl + L</code></div>
@@ -1377,7 +1381,8 @@
     <!-- MACOS -->
     <div id="os-macos" class="os-section">
       <section id="mac-terminal" class="tab-content active">
-        
+        <h1 class="tab-title">macOS: Terminal</h1>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p>
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'base')">Основное</button><button class="sub-btn" onclick="filterSub(this,'sys')">Система</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button><button class="sub-btn" onclick="filterSub(this,'hw')">Железо и диски</button><button class="sub-btn" onclick="filterSub(this,'ui')">Интерфейс и удобство</button></div><div class="commands-grid">
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Показать скрытые файлы</h3><p>Включить отображение в Finder</p></div><code class="command-code">defaults write com.apple.finder AppleShowAllFiles YES && killall Finder</code></div>
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Скрыть скрытые файлы</h3><p>Вернуть стандартный вид Finder</p></div><code class="command-code">defaults write com.apple.finder AppleShowAllFiles NO && killall Finder</code></div>
@@ -1429,6 +1434,7 @@
       </div>
       </section>
       <section id="mac-hotkeys" class="tab-content"><div class="commands-grid">
+        <h1 class="tab-title">Горячие клавиши macOS</h1>
         <div class="command-card"><div class="command-info"><h3>Скриншот всего экрана</h3><p>Быстро сохранить полный снимок экрана в файл</p></div><code class="command-code hotkey-badge">Cmd + Shift + 3</code></div>
         <div class="command-card"><div class="command-info"><h3>Принудительное закрытие окна</h3><p>Закрыть активное приложение (Force Quit)</p></div><code class="command-code hotkey-badge">Cmd + Option + Esc</code></div>
         <div class="command-card"><div class="command-info"><h3>Скрыть активное окно</h3><p>Мгновенно спрятать текущее приложение</p></div><code class="command-code hotkey-badge">Cmd + H</code></div>
