@@ -632,9 +632,30 @@
       .tab-content, .modal-overlay.active > * { animation: none !important; }
     }
 
-    /* === ПАНЕЛЬ ВАРИАНТОВ: страница уходит, карточка всплывает, варианты падают внутрь === */
+    /* === ЗЕЛЁНАЯ ВСПЫШКА ПРИ КОПИРОВАНИИ (как на терминалах сбера) === */
+    #copy-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6000;
+      opacity: 0;
+      box-shadow: inset 0 0 140px 40px rgba(16, 185, 129, 0.55), inset 0 0 24px 6px rgba(52, 211, 153, 0.35);
+    }
+    #copy-flash.flashing { animation: copyFlash 0.9s ease-out; }
+    @keyframes copyFlash {
+      0% { opacity: 0; }
+      12% { opacity: 1; }
+      45% { opacity: 0.55; }
+      100% { opacity: 0; }
+    }
+
+    /* === Кнопки без синей рамки и подсветки тапа === */
+    button { -webkit-tap-highlight-color: transparent; outline: none; }
+    .command-card { -webkit-tap-highlight-color: transparent; }
+
+    /* === ПАНЕЛЬ ВАРИАНТОВ: надеваем очки — варианты вылетают из кнопки === */
     .command-card { position: relative; }
-    .command-card { transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease; }
+    .command-card { transition: transform 0.2s ease, border-color 0.4s ease, box-shadow 0.4s ease, opacity 0.5s ease; }
     .variants-btn {
       padding: 0.3rem 0.75rem;
       border-radius: 8px;
@@ -645,26 +666,25 @@
       font-family: inherit;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.2s ease, border-color 0.2s ease;
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
     .variants-btn:hover, .variants-btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent-color); }
     .command-card.variants-open {
       z-index: 3100;
-      transform: scale(1.02);
       border-color: var(--accent-color);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 24px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4), 0 24px 70px rgba(0, 0, 0, 0.55);
       flex-wrap: wrap;
     }
-    body.variants-mode .command-card:not(.variants-open) { opacity: 0.25; }
+    body.variants-mode .command-card:not(.variants-open) { opacity: 0.2; }
     #variants-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.7);
-      backdrop-filter: blur(3px);
+      background: radial-gradient(ellipse at center, rgba(2, 6, 23, 0.55) 0%, rgba(2, 6, 23, 0.85) 100%);
+      backdrop-filter: blur(4px);
       z-index: 3000;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
     #variants-backdrop.show { opacity: 1; pointer-events: auto; }
     .variants-panel {
@@ -673,20 +693,24 @@
       margin-top: 0.35rem;
       background: var(--code-bg);
       border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 0.7rem;
-      transform-origin: top center;
-      animation: variantsFall 0.5s ease-out both;
+      animation: variantsDive 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+      will-change: transform, opacity;
     }
-    .variants-panel.closing { animation: variantsRise 0.18s ease-in forwards; }
-    @keyframes variantsFall {
-      0% { opacity: 0; transform: translateY(-34px) scale(0.96); }
-      70% { opacity: 1; transform: translateY(4px) scale(1.01); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+    .variants-panel.closing {
+      animation: paperFall 0.55s cubic-bezier(0.55, 0, 1, 0.45) forwards;
     }
-    @keyframes variantsRise {
-      from { opacity: 1; transform: translateY(0); }
-      to { opacity: 0; transform: translateY(-14px); }
+    @keyframes variantsDive {
+      0% { opacity: 0; transform: scale(0.12); filter: blur(7px); }
+      50% { opacity: 1; }
+      70% { filter: blur(0px); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+    }
+    @keyframes paperFall {
+      0% { opacity: 1; transform: perspective(900px) rotateX(0deg) translateY(0); }
+      35% { opacity: 1; transform: perspective(900px) rotateX(-24deg) translateY(16px); }
+      100% { opacity: 0; transform: perspective(900px) rotateX(-6deg) translateY(95px); }
     }
     .variants-head {
       display: flex;
@@ -715,12 +739,11 @@
       gap: 0.25rem;
       padding: 0.5rem 0.35rem;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
-      animation: variantRowFall 0.45s ease-out both;
+      animation: variantRowFall 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .variant-row:first-of-type { border-top: none; }
     @keyframes variantRowFall {
-      0% { opacity: 0; transform: translateY(-18px); }
-      60% { opacity: 1; transform: translateY(2px); }
+      0% { opacity: 0; transform: translateY(-20px); }
       100% { opacity: 1; transform: translateY(0); }
     }
     .variant-desc { color: var(--text-muted); font-size: 0.8rem; }
@@ -746,9 +769,14 @@
       font-size: 0.75rem;
       font-family: inherit;
       cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease;
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
     .variant-copy:hover { background: rgba(56, 189, 248, 0.22); border-color: var(--accent-color); }
+
+    @media (prefers-reduced-motion: reduce) {
+      #copy-flash { display: none; }
+      .variants-panel, .variant-row { animation: none !important; }
+    }
 
     /* === СТИЛЬНОЕ ЗАКРЫТИЕ МОДАЛОК: карточка уходит вниз, фон гаснет === */
     .modal-overlay.closing { display: flex; animation: overlayOut 0.3s ease forwards; }
@@ -1450,6 +1478,7 @@
 
     <!-- Подключаем библиотеку Fuse.js для умного нечеткого поиска (опечатки) -->
   <div id="variants-backdrop" onclick="closeVariants()"></div>
+  <div id="copy-flash"></div>
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
   <script>
     /* === Плавное появление карточек при прокрутке === */
@@ -1464,7 +1493,16 @@
     }, { threshold: 0.05, rootMargin: '0px 0px -4% 0px' });
     document.querySelectorAll('.command-card').forEach(function(c) { cardRevealObserver.observe(c); });
 
-    /* === Панель вариантов команды: страница падает в карточку === */
+    /* === Зелёная вспышка при копировании === */
+    function flashGreen() {
+      const f = document.getElementById('copy-flash');
+      if (!f) return;
+      f.classList.remove('flashing');
+      void f.offsetWidth;
+      f.classList.add('flashing');
+    }
+
+    /* === Панель вариантов: надеваем очки — варианты вылетают из кнопки === */
     const VARIANTS = {"cmd::shutdown /s /t 0": [["Выключить сейчас", "shutdown /s /t 0"], ["Перезагрузить", "shutdown /r /t 0"], ["Гибернация", "shutdown /h"], ["Отложить на 60 секунд", "shutdown /s /t 60"], ["Отменить выключение", "shutdown /a"]], "cmd::shutdown /r /o /t 0": [["Обычная перезагрузка", "shutdown /r /t 0"], ["Выключение", "shutdown /s /t 0"], ["Отмена", "shutdown /a"]], "cmd::sfc /verifyonly": [["Проверить и сразу исправить", "sfc /scannow"], ["Только проверить без исправлений", "sfc /verifyonly"], ["Проверить конкретный файл", "sfc /scanfile=C:\\Windows\\system32\\kernel32.dll"]], "cmd::sfc /scannow": [["Только проверить без исправлений", "sfc /verifyonly"], ["Проверить конкретный файл", "sfc /scanfile=C:\\Windows\\system32\\kernel32.dll"]], "cmd::chkdsk C: /f": [["+ поиск сбойных секторов", "chkdsk C: /f /r"], ["Только проверить без исправлений", "chkdsk C: /scan"], ["С отключением тома", "chkdsk C: /f /x"]], "cmd::chkdsk C: /f /r": [["Быстрая проверка без исправлений", "chkdsk C: /scan"], ["Исправить ошибки без поиска секторов", "chkdsk C: /f"], ["С отключением тома", "chkdsk C: /f /x"]], "cmd::chkdsk C: /scan": [["Исправить ошибки", "chkdsk C: /f"], ["Полная проверка с секторами", "chkdsk C: /f /r"], ["С отключением тома", "chkdsk C: /f /x"]], "cmd::ping -t 8.8.8.8": [["4 пакета и стоп", "ping -n 4 8.8.8.8"], ["Большой пакет 1500 байт", "ping -l 1500 8.8.8.8"], ["Показывать имена вместо IP", "ping -a 8.8.8.8"]], "cmd::tasklist /svc": [["Подробный вывод", "tasklist /v"], ["Только запущенные процессы", "tasklist /fi \"STATUS eq RUNNING\""], ["Список DLL-модулей процесса", "tasklist /m"]], "cmd::tasklist": [["Со службами", "tasklist /svc"], ["Подробный вывод", "tasklist /v"], ["Только запущенные с окном", "tasklist /fi \"STATUS eq RUNNING\""]], "cmd::netstat -ano | findstr :80": [["Все соединения с PID", "netstat -ano"], ["Таблица маршрутов", "netstat -r"], ["Статистика протоколов", "netstat -e"]], "cmd::netstat -ano": [["Кто слушает порт", "netstat -ano | findstr :80"], ["Таблица маршрутов", "netstat -r"], ["Статистика протоколов", "netstat -e"]], "cmd::tracert google.com": [["Без имён — быстрее", "tracert -d google.com"], ["Меньше прыжков", "tracert -h 10 google.com"], ["По IP", "tracert 8.8.8.8"]], "cmd::tracert 8.8.8.8": [["Без имён — быстрее", "tracert -d 8.8.8.8"], ["Меньше прыжков", "tracert -h 10 8.8.8.8"], ["По домену", "tracert google.com"]], "cmd::taskkill /PID 1234 /F": [["По имени процесса", "taskkill /IM chrome.exe /F"], ["С дочерними процессами", "taskkill /PID 1234 /T /F"], ["Мягко завершить", "taskkill /PID 1234"]], "cmd::taskkill /IM chrome.exe /F": [["По PID", "taskkill /PID 1234 /F"], ["Все экземпляры без принудительного закрытия", "taskkill /IM chrome.exe"], ["С дочерними процессами", "taskkill /IM chrome.exe /T /F"]], "cmd::ipconfig /all": [["Сбросить IP-адрес", "ipconfig /release"], ["Запросить новый IP", "ipconfig /renew"], ["Очистить кэш DNS", "ipconfig /flushdns"], ["Краткая сводка", "ipconfig"]], "cmd::ipconfig /release": [["Запросить новый IP", "ipconfig /renew"], ["Сбросить и сразу обновить", "ipconfig /release && ipconfig /renew"]], "cmd::netsh winsock reset": [["Сброс стека TCP/IP", "netsh int ip reset"], ["Сброс настроек прокси", "netsh winhttp reset proxy"], ["Состояние Wi-Fi", "netsh wlan show interfaces"]], "cmd::netsh int ip reset": [["Сброс Winsock", "netsh winsock reset"], ["Обновить IP после сброса", "ipconfig /renew"], ["Список интерфейсов", "netsh interface show interface"]], "cmd::route print": [["Добавить маршрут", "route add 10.0.0.0 mask 255.0.0.0 192.168.1.1"], ["Удалить маршрут", "route delete 10.0.0.0"], ["Только IPv4", "route print -4"]], "cmd::net user": [["Инфо о пользователе", "net user ИмяПользователя"], ["Создать пользователя", "net user ИмяПользователя Пароль /add"], ["Локальные группы", "net localgroup"]], "cmd::systeminfo": [["Только ОС и память", "systeminfo | findstr /C:\"OS Name\" /C:\"Total Physical Memory\""], ["Инфо об удалённом ПК", "systeminfo /s ИМЯ_ПК"], ["Сохранить в файл", "systeminfo > info.txt"]], "cmd::driverquery /v": [["Краткий список", "driverquery"], ["Подписанные драйверы", "driverquery /si"], ["В таблицу CSV", "driverquery /fo csv"]], "cmd::schtasks /query": [["Запустить задачу", "schtasks /run /tn ИМЯ_ЗАДАЧИ"], ["Создать задачу", "schtasks /create /tn ИМЯ /tr notepad.exe /sc daily"], ["Удалить задачу", "schtasks /delete /tn ИМЯ_ЗАДАЧИ /f"]], "cmd::powercfg /a": [["Включить гибернацию", "powercfg /h on"], ["Анализ энергопотребления", "powercfg /energy"], ["Список схем питания", "powercfg /list"]], "cmd::powercfg /batteryreport": [["Анализ энергопотребления", "powercfg /energy"], ["Режимы сна", "powercfg /a"], ["Отчёт об использовании батареи по дням", "powercfg /sleepstudy"]], "cmd::netsh wlan show profiles": [["Пароль сохранённой сети", "netsh wlan show profile name=\"ИМЯ_СЕТИ\" key=clear"], ["Подключиться к сети", "netsh wlan connect name=\"ИМЯ_СЕТИ\""], ["Удалить сохранённую сеть", "netsh wlan delete profile name=\"ИМЯ_СЕТИ\""]], "cmd::netsh advfirewall show allprofiles": [["Включить брандмауэр", "netsh advfirewall set allprofiles state on"], ["Выключить брандмауэр", "netsh advfirewall set allprofiles state off"], ["Сброс правил", "netsh advfirewall reset"]], "cmd::reg query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run": [["Рекурсивный поиск", "reg query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /s"], ["Добавить в автозагрузку", "reg add HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v ИмяПрограммы /t REG_SZ /d \"C:\\путь\\программа.exe\""], ["Удалить из автозагрузки", "reg delete HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v ИмяПрограммы /f"]], "cmd::icacls \"C:\\Folder\" /grant Everyone:F /T": [["Сбросить права на наследуемые", "icacls \"C:\\Folder\" /reset"], ["Запретить доступ", "icacls \"C:\\Folder\" /deny Пользователь:F"], ["Забрать права", "icacls \"C:\\Folder\" /remove Пользователь"]], "cmd::attrib -h -r -s /s /d C:\\Folder\\*.*": [["Скрыть файл", "attrib +h файл.txt"], ["Только чтение", "attrib +r файл.txt"], ["Показать атрибуты файла", "attrib файл.txt"]], "cmd::curl -o file.zip https://site.com/file.zip": [["Только заголовки ответа", "curl -I https://site.com"], ["Следовать редиректам", "curl -L -o file.zip https://site.com/file.zip"], ["Свой заголовок запроса", "curl -H \"Authorization: Bearer ТОКЕН\" https://site.com/api"]], "cmd::cipher /w:C:": [["Зашифровать папку", "cipher /e /s:C:\\Папка"], ["Расшифровать папку", "cipher /d /s:C:\\Папка"], ["Статус шифрования файла", "cipher /c файл.txt"]], "cmd::wmic cpu get name": [["Модели дисков", "wmic diskdrive get model,size"], ["Объём оперативной памяти", "wmic memorychip get capacity"], ["Материнская плата", "wmic baseboard get product,manufacturer"]], "cmd::sc query": [["Запустить службу", "sc start имя_службы"], ["Остановить службу", "sc stop имя_службы"], ["Включить автозапуск", "sc config имя_службы start= auto"], ["Конфигурация службы", "sc qc имя_службы"]], "cmd::getmac": [["Подробно с именами адаптеров", "getmac /v"], ["В таблицу CSV", "getmac /fo csv"]], "cmd::nslookup домен.com": [["DNS-серверы домена", "nslookup -type=NS домен.com"], ["Почтовые серверы", "nslookup -type=MX домен.com"], ["Обратный поиск по IP", "nslookup 8.8.8.8"]], "cmd::tree C:\\Папка": [["С файлами внутри", "tree C:\\Папка /f"], ["Только ASCII-символы", "tree C:\\Папка /a"], ["Сохранить дерево в файл", "tree C:\\Папка > tree.txt"]], "cmd::mklink Ссылка Цель": [["Ссылка на папку", "mklink /D Ссылка Папка"], ["Junction для папки", "mklink /J Ссылка Папка"], ["Жёсткая ссылка на файл", "mklink /H Ссылка файл.txt"]], "cmd::del файл.txt": [["С подтверждением", "del /p файл.txt"], ["Все временные файлы в папке без вопросов", "del /s /q C:\\Папка\\*.tmp"], ["Включая скрытые файлы", "del /a:h файл.txt"]], "cmd::rmdir /s Папка": [["Без подтверждения", "rmdir /s /q Папка"], ["Только пустую папку", "rmdir Папка"]], "cmd::move файл.txt D:\\": [["Перезапись без вопросов", "move /y файл.txt D:\\"], ["Переместить папку", "move Папка D:\\"]], "cmd::copy файл1.txt файл2.txt": [["Папку целиком с подпапками", "xcopy C:\\Папка D:\\Копия /s /e /i"], ["Перезапись без подтверждения", "copy /y файл1.txt файл2.txt"], ["Склеить текстовые файлы", "copy файл1.txt + файл2.txt итог.txt"]], "cmd::set": [["Одна переменная", "set ПЕРЕМЕННАЯ"], ["Постоянная переменная", "setx ПЕРЕМЕННАЯ \"значение\""], ["Значение PATH", "echo %PATH%"]], "powershell::Get-Service | Where-Object {$_.Status -eq \"Running\"}": [["Остановленные службы", "Get-Service | Where-Object {$_.Status -eq \"Stopped\"}"], ["Подробности конкретной службы", "Get-Service имя_службы | Format-List *"], ["Перезапуск службы", "Restart-Service имя_службы"]], "powershell::Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5": [["Топ по процессору", "Get-Process | Sort-Object CPU -Descending | Select-Object -First 5"], ["Топ-10 по памяти", "Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 10"], ["Процессы с окнами", "Get-Process | Where-Object {$_.MainWindowTitle} | Select-Object Name, Id"]], "powershell::Get-NetTCPConnection -State Listen": [["Активные соединения", "Get-NetTCPConnection -State Established"], ["Кто держит порт", "Get-NetTCPConnection -State Listen | Select-Object LocalPort, OwningProcess"], ["UDP-эндпоинты", "Get-NetUDPEndpoint"]], "powershell::winget upgrade --all": [["Что можно обновить", "winget upgrade"], ["Установить программу", "winget install --id AppId -e"], ["Удалить программу", "winget uninstall --id AppId -e"]], "linux-bash::tar -czvf archive.tar.gz /path/to/folder": [["Распаковать архив", "tar -xzvf archive.tar.gz"], ["Посмотреть содержимое", "tar -tzvf archive.tar.gz"], ["Распаковать в папку", "tar -xzvf archive.tar.gz -C /путь/к/папке"]], "linux-bash::chmod -R 777 /path/to/dir": [["Для скриптов и веб", "chmod 755 файл"], ["Для обычных файлов", "chmod 644 файл"], ["Сделать исполняемым", "chmod +x script.sh"], ["Приватный доступ", "chmod 700 папка"]], "linux-bash::kill -9 PID": [["Мягко завершить процесс", "kill -15 PID"], ["По имени процесса", "killall имя_процесса"], ["По шаблону имени", "pkill имя_процесса"]], "linux-bash::df -h": [["Иноды вместо байтов", "df -i"], ["С типами файловых систем", "df -T"], ["Только текущая папка", "df -h ."]], "linux-sys::sudo ufw allow 22": [["Веб-сервер HTTP", "sudo ufw allow 80/tcp"], ["HTTPS", "sudo ufw allow 443/tcp"], ["Удалить правило", "sudo ufw delete allow 22"], ["Запретить порт", "sudo ufw deny 22"]], "linux-sys::sudo systemctl restart service_name": [["Статус службы", "sudo systemctl status service_name"], ["Остановить службу", "sudo systemctl stop service_name"], ["Запустить и в автозагрузку", "sudo systemctl enable --now service_name"]], "linux-sys::journalctl --since today": [["Следить за журналом вживую", "journalctl -f"], ["Журнал конкретной службы", "sudo journalctl -u service_name -f"], ["Только ошибки с загрузки", "journalctl -p err -b"]], "mac-terminal::brew search имя_пакета": [["Установить пакет", "brew install имя_пакета"], ["Обновить Homebrew и пакеты", "brew update && brew upgrade"], ["Удалить пакет", "brew uninstall имя_пакета"], ["Информация о пакете", "brew info имя_пакета"]], "mac-terminal::softwareupdate -ia": [["Список доступных обновлений", "softwareupdate -l"], ["Установить и перезагрузиться", "sudo softwareupdate -ia --restart"], ["История установок", "softwareupdate --history"]]};
 
     function toggleVariants(btn) {
@@ -1480,16 +1518,19 @@
       items.forEach(function(pair, idx) {
         const desc = pair[0], cmd = pair[1];
         const attr = cmd.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-        const delay = (0.05 + idx * 0.06).toFixed(2);
+        const delay = (0.15 + idx * 0.06).toFixed(2);
         html += '<div class="variant-row" style="animation-delay:' + delay + 's"><span class="variant-desc">' + desc + '</span><code class="variant-code">' + cmd.replace(/</g, '&lt;') + '</code><button class="variant-copy" data-cmd="' + attr + '" onclick="copyVariant(this)">Копировать</button></div>';
       });
       panel.innerHTML = html;
       card.appendChild(panel);
+      // точка «влёта»: центр кнопки, на которую нажали
+      const pr = panel.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      panel.style.transformOrigin = (br.left + br.width / 2 - pr.left) + 'px ' + (br.top + br.height / 2 - pr.top) + 'px';
       card.classList.add('variants-open');
       document.body.classList.add('variants-mode');
       btn.classList.add('active');
       document.getElementById('variants-backdrop').classList.add('show');
-      setTimeout(function() { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+      setTimeout(function() { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 120);
     }
 
     function closeVariants() {
@@ -1504,12 +1545,13 @@
         if (panel) panel.remove();
         card.classList.remove('variants-open');
         document.body.classList.remove('variants-mode');
-      }, 180);
+      }, 520);
     }
 
     function copyVariant(btn) {
       const text = btn.getAttribute('data-cmd');
       navigator.clipboard.writeText(text).then(function() {
+        flashGreen();
         showToast('Скопировано: ' + text);
       });
     }
@@ -1660,6 +1702,7 @@
     function copyCode(cardElement) {
       const codeText = cardElement.querySelector('.command-code').innerText;
       navigator.clipboard.writeText(codeText).then(() => {
+        flashGreen();
         showToast(`Скопировано: ${codeText}`);
       });
     }
