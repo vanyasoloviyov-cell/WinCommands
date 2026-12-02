@@ -993,6 +993,51 @@
       #chat-btn { bottom: 95px; right: 20px; width: 52px; height: 52px; }
       #chat-panel { bottom: 90px; right: 12px; left: 12px; width: auto; height: min(62vh, 520px); }
     }
+
+    /* === ИНСТРУКЦИЯ: кнопки и модалка === */
+    .ins-inline {
+      display: inline-block;
+      margin: 0.4rem 0 1.1rem;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.8rem;
+      color: var(--accent-color);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .ins-inline:hover { background: rgba(56, 189, 248, 0.18); border-color: var(--accent-color); }
+    .ins-os-bar { display: flex; gap: 0.5rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+    .ins-os-btn {
+      flex: 1;
+      padding: 0.5rem 0.6rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .ins-os-btn:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.12); }
+    .ins-os-btn.active { color: #fff; background: var(--accent-color); border-color: var(--accent-color); }
+    .ins-content ol { margin: 0; padding-left: 1.25rem; color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; }
+    .ins-content li { margin-bottom: 0.7rem; }
+    .ins-content strong { color: var(--text-main); }
+    .ins-content code {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 5px;
+      padding: 0.1rem 0.4rem;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    @media (max-width: 650px) {
+      .ins-header-btn { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+      .ins-content code { white-space: normal; word-break: break-word; }
+    }
   </style>
 
   <!-- Yandex.Metrika counter -->
@@ -1027,6 +1072,7 @@
       <div class="hero-buttons">
         <button class="btn-secondary" onclick="openAboutModal()">О нас</button>
         <button class="btn-primary" onclick="openOsSelectModal()">Перейти к командам</button>
+        <button class="btn-secondary" onclick="openInstructions()">📖 Инструкция</button>
       </div>
     </div>
   </div>
@@ -1058,6 +1104,52 @@
         <button class="os-option-btn" onclick="selectOS('linux')">🐧 Linux (Terminal, Bash)</button>
         <button class="os-option-btn" onclick="selectOS('macos')">🍎 macOS (Terminal, Hotkeys)</button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- === МОДАЛЬНОЕ ОКНО "ИНСТРУКЦИЯ" === -->
+  <div id="instructions-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 560px; max-height: 82vh; overflow-y: auto;">
+      <button class="modal-close" onclick="closeInstructionsModal()">&times;</button>
+      <h2 style="text-align: center; margin-bottom: 0.3rem; color: var(--accent-color);">📖 Инструкция: с чего начать</h2>
+      <p style="text-align: center; color: var(--text-muted); margin-bottom: 1.1rem;">Как открыть терминал и выполнить команду</p>
+
+      <div class="ins-os-bar">
+        <button class="ins-os-btn active" data-os="win" onclick="setInsOS('win')">🪟 Windows</button>
+        <button class="ins-os-btn" data-os="linux" onclick="setInsOS('linux')">🐧 Linux</button>
+        <button class="ins-os-btn" data-os="mac" onclick="setInsOS('mac')">🍎 macOS</button>
+      </div>
+
+      <div id="ins-win" class="ins-content">
+        <ol>
+          <li><strong>Окно «Выполнить» (Win + R)</strong> — нажмите Win + R, введите команду из раздела «Win + R» и нажмите Enter.</li>
+          <li><strong>Открыть CMD</strong> — нажмите Win (или Win + S), наберите <code>cmd</code> и нажмите Enter. Быстрый вариант: Win + R → <code>cmd</code> → Enter.</li>
+          <li><strong>CMD от имени администратора</strong> — наберите <code>cmd</code> в поиске и нажмите Ctrl + Shift + Enter (или правая кнопка мыши → «Запуск от имени администратора»). В заголовке окна появится слово «Администратор».</li>
+          <li><strong>Открыть PowerShell</strong> — наберите <code>powershell</code> в поиске и нажмите Enter. От имени администратора — тот же приём: Ctrl + Shift + Enter.</li>
+          <li><strong>Самый быстрый способ</strong> — нажмите Win + X и выберите «Терминал» или «Терминал (Администратор)». В Windows 10 это «Windows PowerShell (Администратор)».</li>
+        </ol>
+      </div>
+
+      <div id="ins-linux" class="ins-content" style="display: none;">
+        <ol>
+          <li><strong>Открыть терминал</strong> — нажмите Ctrl + Alt + T (работает в Ubuntu и большинстве дистрибутивов) или найдите «Терминал» в меню приложений.</li>
+          <li><strong>Терминал в нужной папке</strong> — откройте папку в проводнике и нажмите правую кнопку → «Открыть в терминале». Можно и просто перетащить папку в окно терминала.</li>
+          <li><strong>Права администратора (root)</strong> — добавьте <code>sudo</code> перед командой. Войти в режим root на всю сессию: <code>sudo -i</code>. Пароль при вводе не отображается — так и должно быть.</li>
+          <li><strong>Установка программ</strong> — Ubuntu/Debian: <code>sudo apt install имя</code>; Fedora: <code>sudo dnf install имя</code>; Arch: <code>sudo pacman -S имя</code>.</li>
+        </ol>
+      </div>
+
+      <div id="ins-mac" class="ins-content" style="display: none;">
+        <ol>
+          <li><strong>Открыть Terminal</strong> — нажмите Cmd + Пробел, наберите «Terminal» и нажмите Enter. Другой путь: Finder → Программы → Утилиты → Terminal.</li>
+          <li><strong>Терминал в нужной папке</strong> — в Finder нажмите на папку правой кнопкой → «Службы» → «Новый терминал по адресу папки». Или перетащите папку прямо в окно Terminal.</li>
+          <li><strong>Права администратора</strong> — добавьте <code>sudo</code> перед командой. Пароль вводится «вслепую» — символы не видны, это нормально.</li>
+          <li><strong>Установка программ</strong> — <code>brew install имя</code> (нужен установленный Homebrew).</li>
+        </ol>
+      </div>
+
+      <button class="btn-primary" style="margin-top: 1.2rem; width: 100%;" onclick="closeInstructionsModal()">Понятно</button>
     </div>
   </div>
 
@@ -1108,6 +1200,7 @@
         <button class="btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="openAboutModal()">О нас</button>
         <div class="logo">🖥️ WinCommands</div>
         <button class="os-switcher" onclick="openOsSelectModal()" id="current-os-badge">ОС: Windows</button>
+        <button class="btn-secondary ins-header-btn" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="openInstructions()">📖 Инструкция</button>
       </div>
       
       <nav id="nav-windows" class="os-nav">
@@ -1143,7 +1236,7 @@
     <div id="os-windows" class="os-section active-os">
       <section id="win-r" class="tab-content active">
         <h1 class="tab-title">Команды «Выполнить» (Win + R)</h1>
-        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать команду.</p>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать команду.</p><button class="ins-inline" onclick="openInstructions('win')">📖 Как открыть окно «Выполнить»?</button>
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'base')">Основное</button><button class="sub-btn" onclick="filterSub(this,'sys')">Система</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button><button class="sub-btn" onclick="filterSub(this,'ui')">Интерфейс и удобство</button><button class="sub-btn" onclick="filterSub(this,'maint')">Обслуживание и диагностика</button><button class="sub-btn" onclick="filterSub(this,'sec')">Безопасность</button></div>
         <div class="commands-grid">
           <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Управление компьютером</h3><p>Общая консоль администрирования</p></div><code class="command-code">compmgmt.msc</code></div>
@@ -1220,7 +1313,7 @@
 
       <section id="cmd" class="tab-content">
         <h1 class="tab-title">Командная строка (CMD)</h1>
-        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать команду.</p>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать команду.</p><button class="ins-inline" onclick="openInstructions('win')">📖 Как открыть CMD?</button>
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'base')">Основное</button><button class="sub-btn" onclick="filterSub(this,'sys')">Система</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button><button class="sub-btn" onclick="filterSub(this,'files')">Файлы и папки</button><button class="sub-btn" onclick="filterSub(this,'maint')">Обслуживание и диагностика</button><button class="sub-btn" onclick="filterSub(this,'sec')">Безопасность</button></div>
         <div class="commands-grid">
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Проверка системных файлов</h3><p>Сканирование и авто-восстановление целостности OS</p></div><code class="command-code">sfc /scannow</code><button class="variants-btn" data-variants="cmd::sfc /scannow" onclick="event.stopPropagation(); toggleVariants(this)">Варианты ▾</button></div>
@@ -1309,7 +1402,7 @@
 
       <section id="powershell" class="tab-content">
         <h1 class="tab-title">PowerShell</h1>
-        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p><button class="ins-inline" onclick="openInstructions('win')">📖 Как открыть PowerShell?</button>
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'base')">Основное</button><button class="sub-btn" onclick="filterSub(this,'sys')">Система</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button><button class="sub-btn" onclick="filterSub(this,'files')">Файлы и папки</button><button class="sub-btn" onclick="filterSub(this,'maint')">Обслуживание и диагностика</button><button class="sub-btn" onclick="filterSub(this,'sec')">Безопасность</button><button class="sub-btn" onclick="filterSub(this,'apps')">Приложения и обновления</button><button class="sub-btn" onclick="filterSub(this,'proc')">Процессы</button></div>
         <div class="commands-grid">
           <div class="command-card copyable" data-cat="maint" onclick="copyCode(this)"><div class="command-info"><h3>Восстановление образа DISM</h3><p>Восстанавливает поврежденное хранилище компонентов</p></div><code class="command-code">DISM /Online /Cleanup-Image /RestoreHealth</code></div>
@@ -1390,7 +1483,7 @@
       </section>
 
       <section id="win-hotkeys" class="tab-content">
-        <h1 class="tab-title">Горячие клавиши Windows</h1>
+        <h1 class="tab-title">Горячие клавиши Windows</h1><button class="ins-inline" onclick="openInstructions('win')">📖 Как открыть CMD / PowerShell?</button>
         <div class="commands-grid">
           <div class="command-card"><div class="command-info"><h3>Параметры дисплея / Проектор</h3><p>Быстрое переключение режимов 2-х мониторов</p></div><code class="command-code hotkey-badge">Win + P</code></div>
           <div class="command-card"><div class="command-info"><h3>Быстрое меню администрирования</h3><p>Контекстное меню кнопки Пуск</p></div><code class="command-code hotkey-badge">Win + X</code></div>
@@ -1445,7 +1538,7 @@
     <div id="os-linux" class="os-section">
       <section id="linux-bash" class="tab-content active">
         <h1 class="tab-title">Linux: Bash</h1>
-        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p><button class="ins-inline" onclick="openInstructions('linux')">📖 Как открыть терминал?</button>
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'base')">Основное</button><button class="sub-btn" onclick="filterSub(this,'files')">Файлы и папки</button><button class="sub-btn" onclick="filterSub(this,'proc')">Процессы</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button></div>
         <div class="commands-grid">
           <div class="command-card copyable" data-cat="base" onclick="copyCode(this)"><div class="command-info"><h3>Обновление пакетов</h3><p>Обновить список пакетов и систему</p></div><code class="command-code">sudo apt update && sudo apt upgrade -y</code></div>
@@ -1529,7 +1622,7 @@
       </section>
       <section id="linux-sys" class="tab-content">
         <h1 class="tab-title">Linux: Система и сеть</h1>
-        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p><button class="ins-inline" onclick="openInstructions('linux')">📖 Как открыть терминал?</button>
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'sys')">Система</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button><button class="sub-btn" onclick="filterSub(this,'hw')">Железо и диски</button></div><div class="commands-grid">
         <div class="command-card copyable" data-cat="net" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр открытых портов</h3><p>Список слушающих портов и процессов</p></div><code class="command-code">sudo ss -tulnp</code></div>
         <div class="command-card copyable" data-cat="sys" onclick="copyCode(this)"><div class="command-info"><h3>Просмотр логов системы</h3><p>Чтение системного журнала journalctl</p></div><code class="command-code">sudo journalctl -xe -u service_name</code></div>
@@ -1588,7 +1681,7 @@
           <div class="command-card copyable" data-cat="hw" onclick="copyCode(this)"><div class="command-info"><h3>Типы файловых систем</h3><p>Разделы и их форматирование</p></div><code class="command-code">df -T</code></div>
       </div></section>
       <section id="linux-hotkeys" class="tab-content"><div class="commands-grid">
-        <h1 class="tab-title">Горячие клавиши linux</h1>
+        <h1 class="tab-title">Горячие клавиши linux</h1><button class="ins-inline" onclick="openInstructions('linux')">📖 Как открыть терминал?</button>
         <div class="command-card"><div class="command-info"><h3>Прервать процесс</h3><p>Отправить сигнал SIGINT для остановки текущей команды</p></div><code class="command-code hotkey-badge">Ctrl + C</code></div>
         <div class="command-card"><div class="command-info"><h3>Отправить процесс в фон</h3><p>Приостановить команду и передать в background (SIGTSTP)</p></div><code class="command-code hotkey-badge">Ctrl + Z</code></div>
         <div class="command-card"><div class="command-info"><h3>Очистить экран</h3><p>Быстрая очистка вывода терминала (эквивалент clear)</p></div><code class="command-code hotkey-badge">Ctrl + L</code></div>
@@ -1623,7 +1716,7 @@
     <div id="os-macos" class="os-section">
       <section id="mac-terminal" class="tab-content active">
         <h1 class="tab-title">macOS: Terminal</h1>
-        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p>
+        <p class="tab-description">Нажмите на любую карточку, чтобы скопировать командлет.</p><button class="ins-inline" onclick="openInstructions('mac')">📖 Как открыть Terminal?</button>
         <div class="sub-bar"><span class="sub-label">Что вы хотите найти?</span><button class="sub-btn active" onclick="filterSub(this,'all')">Все</button><button class="sub-btn" onclick="filterSub(this,'base')">Основное</button><button class="sub-btn" onclick="filterSub(this,'sys')">Система</button><button class="sub-btn" onclick="filterSub(this,'net')">Сеть</button><button class="sub-btn" onclick="filterSub(this,'hw')">Железо и диски</button><button class="sub-btn" onclick="filterSub(this,'ui')">Интерфейс и удобство</button></div><div class="commands-grid">
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Показать скрытые файлы</h3><p>Включить отображение в Finder</p></div><code class="command-code">defaults write com.apple.finder AppleShowAllFiles YES && killall Finder</code></div>
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Скрыть скрытые файлы</h3><p>Вернуть стандартный вид Finder</p></div><code class="command-code">defaults write com.apple.finder AppleShowAllFiles NO && killall Finder</code></div>
@@ -1675,7 +1768,7 @@
       </div>
       </section>
       <section id="mac-hotkeys" class="tab-content"><div class="commands-grid">
-        <h1 class="tab-title">Горячие клавиши macOS</h1>
+        <h1 class="tab-title">Горячие клавиши macOS</h1><button class="ins-inline" onclick="openInstructions('mac')">📖 Как открыть Terminal?</button>
         <div class="command-card"><div class="command-info"><h3>Скриншот всего экрана</h3><p>Быстро сохранить полный снимок экрана в файл</p></div><code class="command-code hotkey-badge">Cmd + Shift + 3</code></div>
         <div class="command-card"><div class="command-info"><h3>Принудительное закрытие окна</h3><p>Закрыть активное приложение (Force Quit)</p></div><code class="command-code hotkey-badge">Cmd + Option + Esc</code></div>
         <div class="command-card"><div class="command-info"><h3>Скрыть активное окно</h3><p>Мгновенно спрятать текущее приложение</p></div><code class="command-code hotkey-badge">Cmd + H</code></div>
@@ -1869,6 +1962,22 @@
     }
     function closeOsModal() {
       animateModalClose('os-modal');
+    }
+
+    function openInstructions(osKey) {
+      const fallback = currentOS === 'linux' ? 'linux' : currentOS === 'macos' ? 'mac' : 'win';
+      setInsOS(osKey || fallback);
+      document.getElementById('instructions-modal').classList.add('active');
+    }
+    function closeInstructionsModal() {
+      animateModalClose('instructions-modal');
+    }
+    function setInsOS(key) {
+      document.querySelectorAll('.ins-os-btn').forEach(b => b.classList.toggle('active', b.dataset.os === key));
+      ['win', 'linux', 'mac'].forEach(k => {
+        const el = document.getElementById('ins-' + k);
+        if (el) el.style.display = (k === key) ? 'block' : 'none';
+      });
     }
 
     function openSuggestModal() {
