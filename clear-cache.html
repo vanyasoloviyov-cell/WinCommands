@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Как очистить кэш браузера — Chrome, Edge, Firefox, Яндекс | WinCommands</title>
+  <meta name="description" content="Как очистить кэш браузера: Ctrl+Shift+Del в Chrome, Edge, Firefox и Яндекс Браузере. Что отмечать при очистке, чтобы не потерять пароли, и зачем вообще чистить кэш.">
+  <link rel="canonical" href="https://win-commands.ru/clear-cache.html">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Как очистить кэш браузера — Chrome, Edge, Firefox, Яндекс | WinCommands">
+  <meta property="og:description" content="Как очистить кэш браузера: Ctrl+Shift+Del в Chrome, Edge, Firefox и Яндекс Браузере. Что отмечать при очистке, чтобы не потерять пароли, и зачем вообще чистить кэш.">
+  <meta property="og:url" content="https://win-commands.ru/clear-cache.html">
+  <meta property="og:image" content="https://win-commands.ru/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Как очистить кэш браузера — Chrome, Edge, Firefox, Яндекс | WinCommands">
+  <meta name="twitter:description" content="Как очистить кэш браузера: Ctrl+Shift+Del в Chrome, Edge, Firefox и Яндекс Браузере. Что отмечать при очистке, чтобы не потерять пароли, и зачем вообще чистить кэш.">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Как очистить кэш браузера — Chrome, Edge, Firefox, Яндекс",
+  "description": "Как очистить кэш браузера: Ctrl+Shift+Del в Chrome, Edge, Firefox и Яндекс Браузере. Что отмечать при очистке, чтобы не потерять пароли, и зачем вообще чистить кэш.",
+  "datePublished": "2026-12-02",
+  "author": {
+    "@type": "Organization",
+    "name": "WinCommands"
+  },
+  "mainEntityOfPage": "https://win-commands.ru/clear-cache.html"
+}
+  </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Очистка кэша удалит пароли или закладки?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Нет, если не отмечать соответствующие галочки. По умолчанию чистится только кэш и история. Закладки, пароли и автозаполнение остаются."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Зачем вообще чистить кэш?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Освобождается место на диске, исправляются глюки отображения сайтов, подгружаются свежие версии страниц. После входа на сайты придётся заново не логиниться — это тоже куки, а не кэш."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Что такое кэш простыми словами?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Браузер сохраняет копии картинок, стилей и скриптов сайтов, чтобы при следующем визите не скачивать их заново. Страницы открываются быстрее, но копии могут устареть."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Как часто чистить кэш?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "По необходимости: при глюках отображения или нехватке места. Специального расписания не нужно — современные браузеры чистят старый кэш сами."
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --code-bg: #090d16;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 72px; }
+    header.top {
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { color: var(--text-main); font-weight: 700; text-decoration: none; font-size: 1.05rem; }
+    .brand span { color: var(--accent-color); }
+    .top-link {
+      color: var(--accent-color); text-decoration: none; font-weight: 600;
+      border: 1px solid var(--accent-color); border-radius: 8px;
+      padding: 7px 14px; font-size: 0.9rem; white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .top-link:hover { background: var(--accent-color); color: #0f172a; }
+    h1 { font-size: 1.75rem; line-height: 1.3; margin: 28px 0 10px; }
+    h1 .hl { color: var(--accent-color); }
+    .lead { color: var(--text-muted); font-size: 1.02rem; margin-bottom: 8px; }
+    .meta-line { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 26px; }
+    h2 { font-size: 1.3rem; margin: 2.1rem 0 0.7rem; color: var(--text-main); }
+    h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; color: var(--text-main); }
+    p { margin-bottom: 0.8rem; color: #cbd5e1; }
+    ul, ol { margin: 0 0 0.9rem 1.3rem; color: #cbd5e1; }
+    li { margin-bottom: 0.35rem; }
+    .cmd-block {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+    }
+    .cmd-block .cap { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .cmd-block code {
+      display: block; background: var(--code-bg); color: var(--accent-color);
+      padding: 0.7rem 0.85rem; border-radius: 8px; overflow-x: auto;
+      font-family: Consolas, 'Courier New', monospace; font-size: 0.92rem;
+      word-break: break-all; cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .cmd-block code:hover { background: #101828; }
+    .cmd-block .copied { display: none; color: #10b981; font-size: 0.8rem; margin-top: 6px; font-weight: 600; }
+    .tip {
+      background: rgba(56, 189, 248, 0.07);
+      border-left: 3px solid var(--accent-color);
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .tip b { color: var(--text-main); }
+    .warn {
+      background: rgba(251, 191, 36, 0.07);
+      border-left: 3px solid #fbbf24;
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .warn b { color: var(--text-main); }
+    .cta {
+      margin: 2.4rem 0; padding: 1.2rem 1.3rem;
+      background: var(--card-bg); border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 12px; text-align: center;
+    }
+    .cta p { margin-bottom: 1rem; color: var(--text-muted); }
+    .cta a {
+      display: inline-block; background: var(--accent-color); color: #0f172a;
+      font-weight: 700; text-decoration: none; border-radius: 9px;
+      padding: 11px 26px; transition: background 0.15s ease;
+    }
+    .cta a:hover { background: var(--accent-hover); color: #fff; }
+    .related { margin: 2rem 0 0; }
+    .related h2 { margin-bottom: 0.9rem; }
+    .related a {
+      display: block; background: var(--card-bg); color: var(--text-main);
+      text-decoration: none; border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px; padding: 0.85rem 1.1rem; margin-bottom: 8px;
+      font-size: 0.95rem; transition: border-color 0.15s ease;
+    }
+    .related a:hover { border-color: var(--accent-color); }
+    .related a span { color: var(--text-muted); }
+    footer.site {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin-top: 3rem; padding: 1.6rem 16px 2.2rem;
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      letter-spacing: 0.02em;
+    }
+    footer.site a { color: var(--accent-color); text-decoration: none; }
+    @media (max-width: 650px) {
+      h1 { font-size: 1.45rem; }
+      h2 { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="https://win-commands.ru/">Win<span>Commands</span></a>
+    <a class="top-link" href="https://win-commands.ru/">Все команды</a>
+  </header>
+  <div class="wrap">
+    <h1>Как очистить <span class="hl">кэш браузера</span> — Chrome, Edge, Firefox, Яндекс</h1>
+    <p class="lead">Кэш — это сохранённые копии картинок и стилей сайтов. Иногда он устаревает и ломает отображение страниц. Чистится за минуту.</p>
+    <p class="meta-line">Обновлено 02.12.2026 · справочник win-commands.ru</p>
+    <h2>Самый быстрый способ — одна комбинация</h2>
+    <p>В Chrome, Edge, Firefox и Яндекс Браузере работает одна и та же клавиша:</p>
+    <div class="cmd-block">
+      <div class="cap">Нажми одновременно</div>
+      <code onclick="copyCmd(this)">Ctrl + Shift + Del</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <p>Откроется окно очистки данных. Выбери период «За всё время» и отметь <b>«Изображения и другие файлы, сохранённые в кэше»</b>.</p>
+    <div class="warn"><b>Внимание:</b> не ставь галочку «Пароли» и «Данные автозаполнения», если не хочешь потерять сохранённые данные. Кэш на них не влияет — чистятся только картинки и временные файлы.</div>
+    <h2>Куда заходить в каждом браузере</h2>
+    <ul>
+      <li><b>Chrome:</b> меню (три точки) → «Настройки» → «Конфиденциальность и безопасность» → «Удалить данные о просмотренных страницах». Или сразу в адресной строке: chrome://settings/clearBrowserData</li>
+      <li><b>Edge:</b> меню (…) → «Настройки» → «Конфиденциальность» → «Очистить данные просмотра». Или: edge://settings/clearBrowserData</li>
+      <li><b>Firefox:</b> меню → «Настройки» → «Приватность и защита» → раздел «Куки и данные сайтов» → «Удалить данные».</li>
+      <li><b>Яндекс Браузер:</b> меню (☰) → «Настройки» → внизу «Очистить историю» → период «За всё время» → отметить «Файлы, сохранённые в кэше».</li>
+    </ul>
+    <h2>Обновить страницу без полной очистки</h2>
+    <p>Если на одном сайте что-то отображается криво, чистить весь кэш не обязательно — обнови страницу с игнорированием кэша:</p>
+    <div class="cmd-block">
+      <div class="cap">Обновить страницу, минуя кэш</div>
+      <code onclick="copyCmd(this)">Ctrl + F5</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <h2>Почистить заодно кэш DNS</h2>
+    <div class="cmd-block">
+      <div class="cap">Сбросить кэш DNS в Windows</div>
+      <code onclick="copyCmd(this)">ipconfig /flushdns</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+
+    <div class="related">
+      <h2>Читайте также</h2>
+      <a href="https://win-commands.ru/clean-c-drive.html">Как очистить диск C и освободить место без программ <span>→</span></a>
+      <a href="https://win-commands.ru/saved-passwords.html">Как посмотреть сохранённые пароли в браузере <span>→</span></a>
+    </div>
+
+    <div class="cta">
+      <p>Больше команд для CMD, PowerShell, Linux и macOS — в справочнике WinCommands.</p>
+      <a href="https://win-commands.ru/">Открыть справочник команд →</a>
+    </div>
+    
+  </div>
+  <footer class="site">
+    WinCommands <span>v1</span> &middot; &copy; 2026 <a href="https://win-commands.ru/">win-commands.ru</a>
+  </footer>
+  <script>
+    function copyCmd(el) {
+      var t = el.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = t; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      var note = el.parentElement.querySelector('.copied');
+      if (note) { note.style.display = 'block'; setTimeout(function(){ note.style.display = 'none'; }, 1600); }
+    }
+  </script>
+</body>
+</html>

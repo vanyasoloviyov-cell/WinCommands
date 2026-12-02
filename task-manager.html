@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Как открыть диспетчер задач на Windows — все способы | WinCommands</title>
+  <meta name="description" content="Как открыть диспетчер задач в Windows 10 и 11: Ctrl+Shift+Esc, Ctrl+Alt+Del, Win+X, команда taskmgr. Что делать, если диспетчер задач не открывается.">
+  <link rel="canonical" href="https://win-commands.ru/task-manager.html">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Как открыть диспетчер задач на Windows — все способы | WinCommands">
+  <meta property="og:description" content="Как открыть диспетчер задач в Windows 10 и 11: Ctrl+Shift+Esc, Ctrl+Alt+Del, Win+X, команда taskmgr. Что делать, если диспетчер задач не открывается.">
+  <meta property="og:url" content="https://win-commands.ru/task-manager.html">
+  <meta property="og:image" content="https://win-commands.ru/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Как открыть диспетчер задач на Windows — все способы | WinCommands">
+  <meta name="twitter:description" content="Как открыть диспетчер задач в Windows 10 и 11: Ctrl+Shift+Esc, Ctrl+Alt+Del, Win+X, команда taskmgr. Что делать, если диспетчер задач не открывается.">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Как открыть диспетчер задач на Windows — все способы",
+  "description": "Как открыть диспетчер задач в Windows 10 и 11: Ctrl+Shift+Esc, Ctrl+Alt+Del, Win+X, команда taskmgr. Что делать, если диспетчер задач не открывается.",
+  "datePublished": "2026-12-02",
+  "author": {
+    "@type": "Organization",
+    "name": "WinCommands"
+  },
+  "mainEntityOfPage": "https://win-commands.ru/task-manager.html"
+}
+  </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Что значит «Диск 100%» в диспетчере задач?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Диск полностью занят работой. Открой вкладку «Процессы», отсортируй по колонке «Диск» и посмотри, какое приложение грузит его сильнее всего. Часто виноват антивирус, индексация поиска или браузер с десятком вкладок."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Как узнать, какая программа грузит процессор?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Вкладка «Процессы» → клик по колонке «ЦП» для сортировки сверху вниз. Первые строки — самые прожорливые программы."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Диспетчер задач пропал и закрывается сам",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Так делают некоторые вредоносные программы. Проверь ПК антивирусом и запусти sfc /scannow от администратора."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Можно ли открыть диспетчер задач на Mac и Linux?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "На Mac — «Мониторинг системы» (Cmd + Пробел → набрать «мониторинг»). В Linux — top или htop в терминале."
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --code-bg: #090d16;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 72px; }
+    header.top {
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { color: var(--text-main); font-weight: 700; text-decoration: none; font-size: 1.05rem; }
+    .brand span { color: var(--accent-color); }
+    .top-link {
+      color: var(--accent-color); text-decoration: none; font-weight: 600;
+      border: 1px solid var(--accent-color); border-radius: 8px;
+      padding: 7px 14px; font-size: 0.9rem; white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .top-link:hover { background: var(--accent-color); color: #0f172a; }
+    h1 { font-size: 1.75rem; line-height: 1.3; margin: 28px 0 10px; }
+    h1 .hl { color: var(--accent-color); }
+    .lead { color: var(--text-muted); font-size: 1.02rem; margin-bottom: 8px; }
+    .meta-line { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 26px; }
+    h2 { font-size: 1.3rem; margin: 2.1rem 0 0.7rem; color: var(--text-main); }
+    h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; color: var(--text-main); }
+    p { margin-bottom: 0.8rem; color: #cbd5e1; }
+    ul, ol { margin: 0 0 0.9rem 1.3rem; color: #cbd5e1; }
+    li { margin-bottom: 0.35rem; }
+    .cmd-block {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+    }
+    .cmd-block .cap { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .cmd-block code {
+      display: block; background: var(--code-bg); color: var(--accent-color);
+      padding: 0.7rem 0.85rem; border-radius: 8px; overflow-x: auto;
+      font-family: Consolas, 'Courier New', monospace; font-size: 0.92rem;
+      word-break: break-all; cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .cmd-block code:hover { background: #101828; }
+    .cmd-block .copied { display: none; color: #10b981; font-size: 0.8rem; margin-top: 6px; font-weight: 600; }
+    .tip {
+      background: rgba(56, 189, 248, 0.07);
+      border-left: 3px solid var(--accent-color);
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .tip b { color: var(--text-main); }
+    .warn {
+      background: rgba(251, 191, 36, 0.07);
+      border-left: 3px solid #fbbf24;
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .warn b { color: var(--text-main); }
+    .cta {
+      margin: 2.4rem 0; padding: 1.2rem 1.3rem;
+      background: var(--card-bg); border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 12px; text-align: center;
+    }
+    .cta p { margin-bottom: 1rem; color: var(--text-muted); }
+    .cta a {
+      display: inline-block; background: var(--accent-color); color: #0f172a;
+      font-weight: 700; text-decoration: none; border-radius: 9px;
+      padding: 11px 26px; transition: background 0.15s ease;
+    }
+    .cta a:hover { background: var(--accent-hover); color: #fff; }
+    .related { margin: 2rem 0 0; }
+    .related h2 { margin-bottom: 0.9rem; }
+    .related a {
+      display: block; background: var(--card-bg); color: var(--text-main);
+      text-decoration: none; border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px; padding: 0.85rem 1.1rem; margin-bottom: 8px;
+      font-size: 0.95rem; transition: border-color 0.15s ease;
+    }
+    .related a:hover { border-color: var(--accent-color); }
+    .related a span { color: var(--text-muted); }
+    footer.site {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin-top: 3rem; padding: 1.6rem 16px 2.2rem;
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      letter-spacing: 0.02em;
+    }
+    footer.site a { color: var(--accent-color); text-decoration: none; }
+    @media (max-width: 650px) {
+      h1 { font-size: 1.45rem; }
+      h2 { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="https://win-commands.ru/">Win<span>Commands</span></a>
+    <a class="top-link" href="https://win-commands.ru/">Все команды</a>
+  </header>
+  <div class="wrap">
+    <h1>Как открыть <span class="hl">диспетчер задач</span> на Windows — все способы</h1>
+    <p class="lead">Зависшая программа, кто грузит процессор, автозагрузка — всё это смотрят в диспетчере задач. Вот 5 способов его открыть.</p>
+    <p class="meta-line">Обновлено 02.12.2026 · справочник win-commands.ru</p>
+    <h2>Способ 1. Ctrl + Shift + Esc — самый быстрый</h2>
+    <p>Одновременное нажатие трёх клавиш открывает диспетчер задач сразу, без меню. Запомни этот способ — он самый удобный.</p>
+    <h2>Способ 2. Через Ctrl + Alt + Del</h2>
+    <p>Нажми <b>Ctrl + Alt + Del</b> → выбери <b>«Диспетчер задач»</b> в появившемся меню. Старый добрый способ, работает на всех версиях Windows.</p>
+    <h2>Способ 3. Через меню Win + X</h2>
+    <p>Нажми <b>Win + X</b> (или правой кнопкой по кнопке «Пуск») → <b>«Диспетчер задач»</b>.</p>
+    <h2>Способ 4. Правой кнопкой по панели задач</h2>
+    <p>Правая кнопка мыши по пустому месту на панели задач → «Диспетчер задач». В Windows 11 пункт находится в «Дополнительные параметры».</p>
+    <h2>Способ 5. Через окно «Выполнить»</h2>
+    <p>Нажми <b>Win + R</b>, набери:</p>
+    <div class="cmd-block">
+      <div class="cap">Команда запуска диспетчера задач</div>
+      <code onclick="copyCmd(this)">taskmgr</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <h2>Что полезно делать в диспетчере</h2>
+    <ul>
+      <li><b>Снять зависшую программу:</b> найди её во вкладке «Процессы» → правая кнопка → «Снять задачу».</li>
+      <li><b>Убить процесс из командной строки:</b> сначала посмотри список процессов командой tasklist, затем:</li>
+    </ul>
+    <div class="cmd-block">
+      <div class="cap">Завершить процесс по имени</div>
+      <code onclick="copyCmd(this)">taskkill /f /im имя_программы.exe</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+      <li><b>Автозагрузка:</b> вкладка «Автозагрузка» → отключай программы, которые не нужны при старте.</li>
+    <h2>Если диспетчер задач не открывается</h2>
+    <p>Возможные причины: повреждены системные файлы или ограничения политики. Запусти CMD от администратора и проверь систему:</p>
+    <div class="cmd-block">
+      <div class="cap">Проверка системных файлов</div>
+      <code onclick="copyCmd(this)">sfc /scannow</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+
+    <div class="related">
+      <h2>Читайте также</h2>
+      <a href="https://win-commands.ru/speed-up-pc.html">Как ускорить компьютер через CMD — 5 рабочих способов <span>→</span></a>
+      <a href="https://win-commands.ru/pc-info.html">Как узнать характеристики компьютера или ноутбука <span>→</span></a>
+    </div>
+
+    <div class="cta">
+      <p>Больше команд для CMD, PowerShell, Linux и macOS — в справочнике WinCommands.</p>
+      <a href="https://win-commands.ru/">Открыть справочник команд →</a>
+    </div>
+    
+  </div>
+  <footer class="site">
+    WinCommands <span>v1</span> &middot; &copy; 2026 <a href="https://win-commands.ru/">win-commands.ru</a>
+  </footer>
+  <script>
+    function copyCmd(el) {
+      var t = el.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = t; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      var note = el.parentElement.querySelector('.copied');
+      if (note) { note.style.display = 'block'; setTimeout(function(){ note.style.display = 'none'; }, 1600); }
+    }
+  </script>
+</body>
+</html>
