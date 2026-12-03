@@ -789,6 +789,210 @@
       from { opacity: 1; transform: translateY(0) scale(1); }
       to { opacity: 0; transform: translateY(30px) scale(0.94); }
     }
+
+    /* === ЧАТ-АССИСТЕНТ === */
+    #chat-btn {
+      position: fixed;
+      bottom: 100px;
+      right: 35px;
+      z-index: 2600;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+    }
+    #chat-btn.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+    #chat-btn:hover { transform: translateY(-3px) scale(1.06); }
+    #chat-panel {
+      position: fixed;
+      bottom: 105px;
+      right: 35px;
+      width: min(380px, calc(100vw - 40px));
+      height: min(560px, 72vh);
+      background: var(--card-bg);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 18px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+      z-index: 3500;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(24px) scale(0.96);
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s;
+    }
+    #chat-panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1rem;
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(56, 189, 248, 0.12));
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      flex-shrink: 0;
+    }
+    .chat-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--text-main); font-size: 0.95rem; }
+    .chat-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: chatPulse 2s infinite;
+    }
+    @keyframes chatPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .chat-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.3rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0.1rem 0.4rem;
+      border-radius: 6px;
+      transition: color 0.2s ease;
+    }
+    .chat-close:hover { color: var(--text-main); }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    .chat-msg {
+      max-width: 86%;
+      padding: 0.6rem 0.85rem;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      animation: chatMsgIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+      word-break: break-word;
+    }
+    @keyframes chatMsgIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .chat-msg.bot {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--text-main);
+      border-bottom-right-radius: 4px;
+    }
+    .chat-cmd {
+      margin-top: 0.35rem;
+      background: var(--code-bg);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 8px;
+      padding: 0.45rem 0.6rem;
+    }
+    .chat-cmd-name { font-size: 0.78rem; color: var(--accent-color); font-weight: 600; }
+    .chat-cmd-tab { font-size: 0.68rem; color: var(--text-muted); }
+    .chat-cmd-code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.75rem;
+      color: #e2e8f0;
+      margin: 0.25rem 0;
+      word-break: break-all;
+      white-space: pre-wrap;
+    }
+    .chat-cmd-copy {
+      padding: 0.2rem 0.55rem;
+      font-size: 0.7rem;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent-color);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s ease;
+    }
+    .chat-cmd-copy:hover { background: rgba(56, 189, 248, 0.22); }
+    .chat-typing {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      border-bottom-left-radius: 4px;
+      padding: 0.7rem 0.9rem;
+      display: flex;
+      gap: 4px;
+    }
+    .chat-typing span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: chatDot 1.2s infinite;
+    }
+    .chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes chatDot { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+    .chat-chips {
+      display: flex;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      overflow-x: auto;
+      flex-shrink: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .chat-chip {
+      white-space: nowrap;
+      padding: 0.35rem 0.7rem;
+      border-radius: 50px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.07);
+      color: var(--accent-color);
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s ease;
+    }
+    .chat-chip:hover { background: rgba(56, 189, 248, 0.18); }
+    .chat-input-row { display: flex; gap: 0.5rem; padding: 0.6rem 0.9rem 0.5rem; flex-shrink: 0; }
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 0.6rem 0.8rem;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .chat-input:focus { border-color: rgba(56, 189, 248, 0.5); }
+    .chat-send {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-color);
+      color: #0f172a;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .chat-send:hover { background: var(--accent-hover); }
+    .chat-note { text-align: center; font-size: 0.65rem; color: var(--text-muted); padding: 0 0.9rem 0.6rem; flex-shrink: 0; }
+    @media (max-width: 650px) {
+      #chat-btn { bottom: 95px; right: 20px; width: 52px; height: 52px; }
+      #chat-panel { bottom: 90px; right: 12px; left: 12px; width: auto; height: min(62vh, 520px); }
+    }
   </style>
 </head>
 <body>
@@ -848,12 +1052,33 @@
       <button class="modal-close" onclick="closeSuggestModal()">&times;</button>
       <h2 style="margin-bottom: 0.5rem; color: var(--accent-color);">Предложить команду</h2>
       <p style="color: var(--text-muted); font-size: 0.9rem;">
-        Напишите команду или идею, которую хотите видеть в справочнике. Разработчик сразу получит её в Telegram!
+        Напишите команду или идею, которую хотите видеть в справочнике. Разработчик получит её письмом на почту!
       </p>
       <textarea id="suggestText" class="feedback-textarea" placeholder="Например: Добавьте команду для очистки кэша DNS в Windows..."></textarea>
       <button class="btn-primary" style="margin-top: 1.2rem; width: 100%;" onclick="sendUserSuggestion()">Отправить разработчику</button>
     </div>
   </div>
+
+  <!-- === ЧАТ-АССИСТЕНТ === -->
+  <div id="chat-panel">
+    <div class="chat-header">
+      <div class="chat-title"><span class="chat-status-dot"></span>AI-ассистент</div>
+      <button class="chat-close" onclick="toggleChat(false)">&times;</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-chips">
+      <button class="chat-chip" onclick="chatQuickAsk(this)">Как выключить ПК?</button>
+      <button class="chat-chip" onclick="chatQuickAsk(this)">Узнать пароль Wi-Fi</button>
+      <button class="chat-chip" onclick="chatQuickAsk(this)">Почистить кэш DNS</button>
+      <button class="chat-chip" onclick="chatQuickAsk(this)">Как обновить Mac?</button>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" class="chat-input" placeholder="Опиши, что хочешь сделать..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+      <button class="chat-send" onclick="sendChatMessage()">&#10148;</button>
+    </div>
+    <div class="chat-note">Ассистент ищет по всей базе WinCommands. Если команды нет — передаст запрос создателю.</div>
+  </div>
+  <button id="chat-btn" onclick="toggleChat(true)" title="AI-ассистент">&#129302;</button>
 
   <!-- === ПЛАВАЮЩАЯ КНОПКА === -->
   <button id="suggest-cmd-btn" onclick="openSuggestModal()">
@@ -1697,8 +1922,10 @@
       // Показываем кнопку "Написать разработчику", когда прокрутили вниз
       if (currentScroll > 150) {
         suggestBtn.classList.add('visible');
+        document.getElementById('chat-btn').classList.add('visible');
       } else {
         suggestBtn.classList.remove('visible');
+        document.getElementById('chat-btn').classList.remove('visible');
       }
 
       lastScrollTop = currentScroll;
@@ -1812,7 +2039,7 @@
             <p style="color: var(--text-muted);">Запрос уже передан администратору. Скоро добавим!</p>
           `;
           if (query !== lastSentQuery && query.length >= 3) {
-            sendTelegramAlert(`Пользователь искал и не нашёл: "${query}"`);
+            sendEmailAlert('WinCommands: пользователь не нашёл команду в поиске', `Пользователь искал и не нашёл:\n"${query}"\nОС: ${currentOS}`).then(ok => { if (!ok) sendTelegramAlert(`Пользователь искал и не нашёл: "${query}"`); });
             lastSentQuery = query;
           }
         }
@@ -1869,7 +2096,8 @@
         return;
       }
 
-      const ok = await sendTelegramAlert(`Идея/запрос от пользователя:\n"${val}"`);
+      let ok = await sendEmailAlert('WinCommands: идея/запрос от пользователя', `Идея/запрос от пользователя:\n"${val}"\nОС: ${currentOS}`);
+      if (!ok) ok = await sendTelegramAlert(`Идея/запрос от пользователя:\n"${val}"`);
       if (ok) {
         showToast('Спасибо! Сообщение отправлено разработчику.');
         input.value = '';
@@ -1878,6 +2106,201 @@
         showToast('Ошибка при отправке. Попробуйте позже.');
       }
     }
-  </script>
+  
+    /* === ЧАТ-АССИСТЕНТ === */
+    const DEV_EMAIL = 'ivanhein2024@yandex.ru'; // почта создателя: сюда уходят запросы ассистента и формы
+
+    function chatEmailReady() { return DEV_EMAIL && DEV_EMAIL.indexOf('ВАША_ПОЧТА') === -1; }
+
+    async function sendEmailAlert(subject, bodyText) {
+      if (!chatEmailReady()) return false;
+      try {
+        const resp = await fetch('https://formsubmit.co/ajax/' + DEV_EMAIL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ _subject: subject, _captcha: 'false', message: bodyText })
+        });
+        return resp.ok;
+      } catch (e) { return false; }
+    }
+
+    const SECTION_LABELS = {
+      'win-r': 'Win + R', 'cmd': 'CMD', 'powershell': 'PowerShell',
+      'linux-bash': 'Linux Bash', 'linux-sys': 'Linux: система', 'mac-terminal': 'macOS Terminal',
+      'win-hotkeys': 'Горячие клавиши Windows', 'linux-hotkeys': 'Горячие клавиши Linux', 'mac-hotkeys': 'Горячие клавиши macOS'
+    };
+
+    let chatIndex = null, chatFuse = null, chatOpened = false, chatBusy = false;
+
+    function buildChatIndex() {
+      chatIndex = [];
+      document.querySelectorAll('section[id]').forEach(function(sec) {
+        const sid = sec.id;
+        sec.querySelectorAll('.command-card').forEach(function(card) {
+          const t = card.querySelector('h3'), d = card.querySelector('p'), c = card.querySelector('.command-code');
+          if (!t || !c) return;
+          chatIndex.push({ title: t.innerText, desc: d ? d.innerText : '', code: c.innerText, tab: SECTION_LABELS[sid] || sid, sectionId: sid });
+        });
+      });
+      if (typeof VARIANTS === 'object') {
+        Object.keys(VARIANTS).forEach(function(key) {
+          const sid = key.split('::')[0];
+          VARIANTS[key].forEach(function(pair) {
+            chatIndex.push({ title: 'Вариант: ' + pair[0], desc: 'вариант команды', code: pair[1], tab: SECTION_LABELS[sid] || sid, sectionId: sid });
+          });
+        });
+      }
+      chatFuse = new Fuse(chatIndex, {
+        keys: [ { name: 'title', weight: 2 }, { name: 'desc', weight: 1.5 }, { name: 'code', weight: 1 } ],
+        threshold: 0.42,
+        includeScore: true,
+        ignoreLocation: true
+      });
+    }
+
+    const CHAT_RULES = [
+      [/выключ|выкл\b|shutdown|отключ/i, 'shutdown выключить компьютер'],
+      [/перезагруз|ребут|reboot/i, 'shutdown перезагрузить'],
+      [/wi-?fi|вай-?ф|пароль.*(сети|wifi)/i, 'wifi пароль сеть wireless'],
+      [/кэш|кеш|cache/i, 'кэш dns очистить'],
+      [/\bднс\b|\bdns\b/i, 'dns кэш nslookup'],
+      [/\bip\b|айпи|адрес сети/i, 'ipconfig адрес ip сеть'],
+      [/порт/i, 'порт netstat слушает'],
+      [/процесс|завис|убить|kill/i, 'процесс taskkill tasklist завис'],
+      [/диск|chkdsk/i, 'chkdsk диск проверить'],
+      [/памят|озу|ram/i, 'память systeminfo wmic'],
+      [/служб|service/i, 'служба services sc query net start'],
+      [/автозагруз/i, 'автозагрузка автозапуск reg run'],
+      [/архив|zip|распаков/i, 'tar архив распаковать'],
+      [/обнов/i, 'обновить winget upgrade update'],
+      [/установ.*програм|скач.*програм|install/i, 'установить программу install winget brew'],
+      [/мак-?адрес/i, 'getmac mac-адрес'],
+      [/\bmac\b|макос|эпл|яблок/i, 'mac terminal brew softwareupdate'],
+      [/линукс|linux|bash/i, 'linux bash терминал'],
+      [/виндовс|windows|\bcmd\b|powershell|win \+ r/i, 'windows cmd команда'],
+      [/маршрут/i, 'route маршрут таблица'],
+      [/файл|папк|копиров|перемест|удал/i, 'файл папка copy move del удалить'],
+      [/сеть|интернет|ping|пинг|соединен/i, 'сеть ping интернет соединение'],
+      [/брандмауэр|файрвол|firewall/i, 'firewall брандмауэр netsh advfirewall'],
+      [/пользовател|учётн|учетн/i, 'net user пользователь'],
+      [/план|задач|расписан/i, 'schtasks планировщик задача'],
+      [/батаре|аккумул|заряд/i, 'battery батарея powercfg'],
+      [/гибернац|\bсон\b|sleep/i, 'гибернация сон powercfg'],
+      [/горяч.*клавиш|сочетан/i, 'горячие клавиши']
+    ];
+
+    function detectOS(q) {
+      if (/мак-?адрес/i.test(q)) return null;
+      if (/\bmac\b|макос|эпл|яблок/i.test(q)) return 'mac';
+      if (/линукс|linux|bash|терминал/i.test(q)) return 'linux';
+      if (/виндовс|windows|\bcmd\b|powershell|win \+ r/i.test(q)) return 'windows';
+      return null;
+    }
+
+    function toggleChat(open) {
+      const panel = document.getElementById('chat-panel');
+      if (open) {
+        if (!chatIndex) buildChatIndex();
+        panel.classList.add('open');
+        if (!chatOpened) {
+          chatOpened = true;
+          setTimeout(function() {
+            addMsg('Привет! Я ассистент WinCommands &#129302; Опиши, что хочешь сделать — найду нужную команду в справочнике. Например: «выключить компьютер», «узнать пароль Wi-Fi», «очистить кэш DNS».', 'bot');
+          }, 350);
+        }
+        setTimeout(function() { document.getElementById('chatInput').focus(); }, 400);
+      } else {
+        panel.classList.remove('open');
+      }
+    }
+
+    function chatQuickAsk(btn) {
+      document.getElementById('chatInput').value = btn.textContent;
+      sendChatMessage();
+    }
+
+    function addMsg(html, who) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + who;
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function showTyping() {
+      return addMsg('<span></span><span></span><span></span>', 'bot chat-typing');
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function chatCopyCmd(btn) {
+      const text = btn.getAttribute('data-cmd');
+      navigator.clipboard.writeText(text).then(function() {
+        flashGreen();
+        showToast('Скопировано: ' + text);
+      });
+    }
+
+    async function sendChatMessage() {
+      if (chatBusy) return;
+      const input = document.getElementById('chatInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      const safe = document.createElement('div');
+      safe.textContent = q;
+      addMsg(safe.innerHTML, 'user');
+      chatBusy = true;
+      const typing = showTyping();
+      await new Promise(function(r) { setTimeout(r, 700 + Math.random() * 500); });
+
+      const boosted = CHAT_RULES.filter(function(r) { return r[0].test(q); }).map(function(r) { return r[1]; }).join(' ');
+      if (!chatFuse) buildChatIndex();
+      let results = chatFuse.search(q + (boosted ? ' ' + boosted : ''));
+      if (results.length === 0) results = chatFuse.search(q);
+
+      const os = detectOS(q);
+      let pool = results;
+      if (os) {
+        const ids = os === 'mac' ? ['mac-terminal', 'mac-hotkeys']
+                  : os === 'linux' ? ['linux-bash', 'linux-sys', 'linux-hotkeys']
+                  : ['win-r', 'cmd', 'powershell', 'win-hotkeys'];
+        const filtered = results.filter(function(r) { return ids.indexOf(r.item.sectionId) !== -1; });
+        if (filtered.length) pool = filtered;
+      }
+
+      if (pool.length && pool[0].score <= 0.5) {
+        const top = pool.slice(0, 3).filter(function(r) { return r.score <= 0.65; });
+        let html = top.length === 1 ? 'Вот что я нашёл в справочнике:' : 'Вот самые подходящие команды:';
+        html += top.map(function(r) {
+          return '<div class="chat-cmd"><div class="chat-cmd-name">' + escapeHtml(r.item.title) + '</div>' +
+                 '<div class="chat-cmd-tab">' + escapeHtml(r.item.tab) + '</div>' +
+                 '<div class="chat-cmd-code">' + escapeHtml(r.item.code) + '</div>' +
+                 '<button class="chat-cmd-copy" data-cmd="' + r.item.code.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" onclick="chatCopyCmd(this)">Копировать</button></div>';
+        }).join('');
+        html += '<div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.45rem;">Это раздел «' + escapeHtml(top[0].item.tab) + '» — открой его вкладку наверху страницы, там есть похожие команды.</div>';
+        typing.remove();
+        addMsg(html, 'bot');
+      } else {
+        typing.remove();
+        const sent = await sendEmailAlert(
+          'WinCommands: команда не найдена',
+          'Ассистент не нашёл команду по запросу пользователя.\n\nЗапрос: "' + q + '"\nОС: ' + currentOS + '\nВремя: ' + new Date().toLocaleString('ru-RU')
+        );
+        if (sent) {
+          addMsg('Такой команды у нас пока нет &#129300; Но я передал твой запрос создателю WinCommands — он увидит его на почте и добавит команду в справочник!', 'bot');
+        } else if (!chatEmailReady()) {
+          addMsg('Такой команды у нас пока нет &#129300; Я бы передал запрос создателю, но доставка писем ещё не подключена. Напиши ему через кнопку «Написать разработчику» внизу страницы!', 'bot');
+        } else {
+          addMsg('Такой команды у нас пока нет &#129300; Я попытался передать запрос создателю, но письмо не ушло. Напиши ему через кнопку «Написать разработчику» внизу страницы!', 'bot');
+        }
+      }
+      chatBusy = false;
+    }
+</script>
 </body>
 </html>
