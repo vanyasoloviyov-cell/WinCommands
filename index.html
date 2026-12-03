@@ -1056,6 +1056,7 @@
       </p>
       <textarea id="suggestText" class="feedback-textarea" placeholder="Например: Добавьте команду для очистки кэша DNS в Windows..."></textarea>
       <button class="btn-primary" style="margin-top: 1.2rem; width: 100%;" onclick="sendUserSuggestion()">Отправить разработчику</button>
+      <div id="suggestMailto" style="margin-top: 0.6rem;"></div>
     </div>
   </div>
 
@@ -2103,7 +2104,9 @@
         input.value = '';
         closeSuggestModal();
       } else {
-        showToast('Ошибка при отправке. Попробуйте позже.');
+        showToast('Не получилось отправить автоматически.');
+        const mailtoBox = document.getElementById('suggestMailto');
+        if (mailtoBox) mailtoBox.innerHTML = '<a class="chat-cmd-copy" href="' + mailtoHref('WinCommands: предложение команды', val) + '">Написать разработчику письмом вручную</a>';
       }
     }
   
@@ -2114,14 +2117,23 @@
 
     async function sendEmailAlert(subject, bodyText) {
       if (!chatEmailReady()) return false;
-      try {
-        const resp = await fetch('https://formsubmit.co/ajax/' + DEV_EMAIL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ _subject: subject, _captcha: 'false', message: bodyText })
-        });
-        return resp.ok;
-      } catch (e) { return false; }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const resp = await fetch('https://formsubmit.co/ajax/' + DEV_EMAIL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ _subject: subject, _captcha: 'false', message: bodyText })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            const ok = (data && (data.success === true || data.success === 'true'));
+            if (ok) return true;
+            return false; // сервис ответил отказом — ретрай не поможет
+          }
+        } catch (e) { /* сеть моргнула — пробуем ещё раз */ }
+        if (attempt === 0) await new Promise(function(r) { setTimeout(r, 1200); });
+      }
+      return false;
     }
 
     const SECTION_LABELS = {
@@ -2170,13 +2182,24 @@
     function chatSmallTalk(q) {
       const t = q.trim().toLowerCase();
       if (t.length > 90) return null;
-      for (const intent of CHAT_TALK) {
-        if (intent.re.test(t)) return intent.resp;
+      for (let i = 0; i < CHAT_TALK.length; i++) {
+        if (CHAT_TALK[i].re.test(t)) {
+          if (i === 0 && /[?]|команд|\bкак\b|сдела|удали|ускор|выключ|включ|найд/i.test(t)) return null;
+          return CHAT_TALK[i].resp;
+        }
       }
       return null;
     }
 
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function mailtoHref(subject, text) {
+      return 'mailto:' + DEV_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+    }
+
+    function mailtoBtn(text) {
+      return '<a class="chat-cmd-copy" style="display:inline-block;margin-top:0.4rem;text-decoration:none;" href="' + mailtoHref('WinCommands: команда не найдена', text) + '">Отправить письмом вручную</a>';
+    }
 
     function buildChatIndex() {
       chatIndex = [];
@@ -2352,7 +2375,7 @@
           } else if (!chatEmailReady()) {
             addMsg('Такой команды у нас пока нет &#129300; Я бы передал запрос создателю, но доставка писем ещё не подключена. Напиши ему через кнопку «Написать разработчику» внизу страницы!', 'bot');
           } else {
-            addMsg('Такой команды у нас пока нет &#129300; Я попытался передать запрос создателю, но письмо не ушло. Напиши ему через кнопку «Написать разработчику» внизу страницы!', 'bot');
+            addMsg('Такой команды у нас пока нет &#129300; Я попытался передать запрос создателю, но письмо не ушло. Можно отправить вручную — откроется твоя почта с готовым текстом:<br>' + mailtoBtn('Запрос: ' + q), 'bot');
           }
         } else {
           addMsg(pick([
