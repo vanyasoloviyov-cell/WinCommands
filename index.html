@@ -1084,6 +1084,43 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
   <noscript><div><img src="https://mc.yandex.ru/watch/114858045" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
   <!-- /Yandex.Metrika counter -->
 
+<style id="v61-css">
+/* === v6.1: Избранное, Тренажёр, Команда дня, Наверх === */
+.command-card{position:relative}
+.fav-btn{position:absolute;top:6px;right:8px;z-index:3;background:none;border:none;color:var(--text-muted);font-size:1.05rem;cursor:pointer;padding:2px 4px;line-height:1;opacity:.55;transition:transform .15s ease,opacity .15s ease,color .15s ease}
+.fav-btn:hover{opacity:1;transform:scale(1.15)}
+.fav-btn.on{color:#fbbf24;opacity:1;text-shadow:0 0 8px rgba(251,191,36,.5)}
+.cod-widget{max-width:900px;margin:1.2rem auto 0;padding:0 1rem}
+.cod-card{background:var(--card-bg);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1rem 1.2rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.cod-main{flex:1;min-width:0}
+.cod-label{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-color);font-weight:700;margin-bottom:.35rem}
+.cod-title{font-weight:600;margin-bottom:.3rem;word-break:break-word}
+.cod-code{display:inline-block;background:var(--code-bg);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:.35rem .7rem;font-family:Consolas,'Courier New',monospace;font-size:.95rem;word-break:break-all;max-width:100%}
+.cod-stats{font-size:.8rem;color:var(--text-muted);margin-top:.5rem}
+.cod-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.cod-btn{background:var(--accent-color);color:#0f172a;border:none;border-radius:8px;padding:.5rem .9rem;font-weight:600;cursor:pointer;font-size:.9rem}
+.cod-btn.ghost{background:transparent;color:var(--text-muted);border:1px solid rgba(255,255,255,.15)}
+.cod-btn:hover{filter:brightness(1.1)}
+#back-to-top{position:fixed;left:28px;bottom:28px;z-index:2400;width:46px;height:46px;border-radius:50%;border:none;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#0f172a;font-size:1.2rem;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(16px);transition:all .3s ease;box-shadow:0 8px 25px rgba(56,189,248,.35)}
+#back-to-top.show{opacity:1;visibility:visible;transform:translateY(0)}
+@media (prefers-reduced-motion: reduce){#back-to-top{transition:none}}
+.fav-chip{display:inline-block;background:var(--accent-color);color:#0f172a;font-size:.68rem;font-weight:700;border-radius:6px;padding:.15rem .4rem;margin-right:.5rem;vertical-align:middle}
+.fav-row{display:flex;align-items:center;gap:.6rem;padding:.55rem .2rem;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+.fav-row .command-code{background:var(--code-bg);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:.3rem .6rem;font-family:Consolas,'Courier New',monospace;font-size:.9rem;word-break:break-all;flex:1;min-width:120px}
+.fav-del{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;padding:2px 6px}
+.fav-del:hover{color:#ef4444}
+.fav-empty{color:var(--text-muted);padding:1rem 0;text-align:center}
+.quiz-opts{display:grid;gap:.6rem;margin-top:1rem}
+.quiz-opt{background:var(--card-bg);border:1px solid rgba(255,255,255,.1);color:var(--text-main);border-radius:10px;padding:.7rem .9rem;cursor:pointer;text-align:left;font-family:Consolas,'Courier New',monospace;font-size:.95rem;word-break:break-all;transition:border-color .15s ease,background .15s ease}
+.quiz-opt:hover{border-color:var(--accent-color)}
+.quiz-opt.ok{border-color:#10b981;background:rgba(16,185,129,.15)}
+.quiz-opt.bad{border-color:#ef4444;background:rgba(239,68,68,.15)}
+.quiz-opt:disabled{cursor:default;opacity:.85}
+.quiz-q{font-size:1.05rem;font-weight:600;word-break:break-word}
+.quiz-meta{display:flex;justify-content:space-between;color:var(--text-muted);font-size:.85rem;margin-bottom:.8rem}
+.quiz-best{color:var(--accent-color);font-weight:600}
+.quiz-hint{color:var(--text-muted);font-size:.85rem;margin-top:.9rem}
+  </style>
 </head>
 <body>
 
@@ -1103,9 +1140,69 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
         <button class="btn-secondary" onclick="openAboutModal()">О нас</button>
         <button class="btn-primary" onclick="openOsSelectModal()">Перейти к командам</button>
         <button class="btn-secondary" onclick="openInstructions()">📖 Инструкция</button>
+        <button class="btn-secondary" onclick="openFavsModal()">★ Избранное <span id="fav-count-hero"></span></button>
       </div>
     </div>
   </div>
+
+    <!-- === v6.1: КОМАНДА ДНЯ + СТАТИСТИКА === -->
+  <div id="cod-widget" class="cod-widget">
+    <div class="cod-card">
+      <div class="cod-main">
+        <div class="cod-label">Команда дня</div>
+        <div class="cod-title" id="cod-title">&nbsp;</div>
+        <code class="cod-code" id="cod-code">&nbsp;</code>
+        <div class="cod-stats" id="cod-stats"></div>
+      </div>
+      <div class="cod-actions">
+        <button class="cod-btn" onclick="copyCod()">Копировать</button>
+        <button class="cod-btn ghost" onclick="openFavsModal()">★ Избранное</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- === v6.1: МОДАЛЬНОЕ ОКНО "ИЗБРАННОЕ" === -->
+  <div id="favs-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeFavsModal()">&times;</button>
+      <h2 style="margin-bottom:.4rem;color:var(--accent-color);">Избранное</h2>
+      <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:.8rem;">Сохранённые команды хранятся только в вашем браузере.</p>
+      <div id="favs-list"></div>
+      <button class="btn-primary" style="margin-top:1rem;width:100%;" onclick="closeFavsModal()">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- === v6.1: МОДАЛЬНОЕ ОКНО "ТРЕНАЖЁР" === -->
+  <div id="quiz-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeQuizModal()">&times;</button>
+      <div id="quiz-start">
+        <h2 style="color:var(--accent-color);margin-bottom:.5rem;">Тренажёр команд</h2>
+        <p style="color:var(--text-muted);margin-bottom:1rem;">10 вопросов: угадай команду по описанию или горячую клавишу по действию. Рекорд сохраняется.</p>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="startQuiz('cmd')">Команды</button>
+          <button class="btn-primary" onclick="startQuiz('hk')">Горячие клавиши</button>
+        </div>
+        <p class="quiz-hint" id="quiz-best-line"></p>
+      </div>
+      <div id="quiz-game" style="display:none;">
+        <div class="quiz-meta"><span id="quiz-progress"></span><span id="quiz-score"></span></div>
+        <div class="quiz-q" id="quiz-q"></div>
+        <div class="quiz-opts" id="quiz-opts"></div>
+      </div>
+      <div id="quiz-result" style="display:none;">
+        <h2 style="color:var(--accent-color);margin-bottom:.5rem;">Результат</h2>
+        <p id="quiz-result-line" style="margin-bottom:1rem;"></p>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="quizAgain()">Ещё раз</button>
+          <button class="btn-secondary" onclick="showQuizStart()">К режимам</button>
+          <button class="btn-secondary" onclick="closeQuizModal()">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="back-to-top" title="Наверх" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</button>
 
   <!-- === МОДАЛЬНОЕ ОКНО "О НАС" === -->
   <div id="about-modal" class="modal-overlay">
@@ -1231,6 +1328,7 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
         <div class="logo">🖥️ WinCommands</div>
         <button class="os-switcher" onclick="openOsSelectModal()" id="current-os-badge">ОС: Windows</button>
         <button class="btn-secondary ins-header-btn" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="openInstructions()">📖 Инструкция</button>
+        <button class="btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="openFavsModal()">★ Избранное <span id="fav-count-hdr"></span></button>
       </div>
       
       <nav id="nav-windows" class="os-nav">
@@ -2500,7 +2598,7 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
           <div class="command-card"><div class="command-info"><h3>Следующий виртуальный стол</h3><p>Переход между Space-столами</p></div><code class="command-code hotkey-badge">ctrl+←/→</code></div>
           <div class="command-card"><div class="command-info"><h3>Launchpad</h3><p>Сетка всех приложений</p></div><code class="command-code hotkey-badge">f4</code></div></div></section></div>
   </main>
-  <footer id="site-footer">WinCommands <span class="footer-ver">v6.0.3</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a></div></footer>
+  <footer id="site-footer">WinCommands <span class="footer-ver">v6.1</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a></div></footer>
 
   <div id="toast">Скопировано в буфер обмена!</div>
 
@@ -3276,6 +3374,231 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
       if (b) b.textContent = '\u263E\uFE0F';
     }
   } catch(e3){}
+})();
+</script>
+<script>
+/* === v6.1: Избранное, Тренажёр, Команда дня, Наверх === */
+(function(){
+  'use strict';
+  function lsGet(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function el(id){ return document.getElementById(id); }
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function norm(t){ return String(t||'').replace(/\s+/g,' ').trim(); }
+
+  var CARDS = [].slice.call(document.querySelectorAll('.command-card'));
+  function cardOs(card){
+    var os = card.closest('.os-section');
+    return os ? (os.id === 'os-windows' ? 'Windows' : os.id === 'os-linux' ? 'Linux' : 'macOS') : '';
+  }
+  function cardInfo(card){
+    var h3 = card.querySelector('h3'), p = card.querySelector('p'), code = card.querySelector('.command-code');
+    var sec = card.closest('.tab-content');
+    return { t: h3 ? h3.innerText : '', d: p ? p.innerText : '', c: code ? code.innerText : '',
+             os: cardOs(card), sec: sec ? sec.id : '' };
+  }
+
+  /* ---- Избранное ---- */
+  function favs(){ return lsGet('wc-favs', []); }
+  function isFav(k){ return favs().some(function(f){ return f.k === k; }); }
+  function syncFavButtons(){
+    var list = favs(), keys = {};
+    list.forEach(function(f){ keys[f.k] = 1; });
+    [].slice.call(document.querySelectorAll('.fav-btn')).forEach(function(b){
+      var on = !!keys[b.dataset.key];
+      b.classList.toggle('on', on);
+      b.setAttribute('title', on ? 'Убрать из избранного' : 'В избранное');
+    });
+    ['fav-count-hdr','fav-count-hero'].forEach(function(id){
+      var e = el(id); if (e) e.textContent = list.length ? '(' + list.length + ')' : '';
+    });
+  }
+  function toggleFav(btn){
+    var k = btn.dataset.key, list = favs(), i = -1, j;
+    for (j = 0; j < list.length; j++) if (list[j].k === k) i = j;
+    if (i >= 0){ list.splice(i,1); showToast('Удалено из избранного'); }
+    else {
+      var info = cardInfo(btn.closest('.command-card'));
+      info.k = k; list.push(info); showToast('Добавлено в избранное');
+    }
+    lsSet('wc-favs', list); syncFavButtons();
+    var fm = el('favs-modal');
+    if (fm && fm.classList.contains('show')) renderFavs();
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.fav-btn') : null;
+    if (b){ e.stopPropagation(); e.preventDefault(); toggleFav(b); }
+  }, true);
+  CARDS.forEach(function(card){
+    var info = cardInfo(card);
+    if (!info.t || !info.c) return;
+    var b = document.createElement('button');
+    b.className = 'fav-btn'; b.type = 'button';
+    b.textContent = '\u2605';
+    b.dataset.key = info.t + '|' + info.c;
+    b.setAttribute('aria-label', 'В избранное');
+    card.appendChild(b);
+  });
+  function renderFavs(){
+    var list = favs(), box = el('favs-list'), html = '';
+    if (!list.length){
+      box.innerHTML = '<div class="fav-empty">Пока пусто. Нажми \u2605 на любой карточке — команда сохранится здесь.</div>';
+    } else {
+      list.forEach(function(f, i){
+        html += '<div class="fav-row"><span class="fav-chip">' + esc(f.os) + '</span><span class="command-code">' + esc(f.c) + '</span>' +
+                '<button class="fav-del" onclick="removeFav(' + i + ')" title="Убрать">\u2715</button></div>' +
+                '<div style="font-size:.8rem;color:var(--text-muted);padding:0 .2rem .4rem;">' + esc(f.t) + '</div>';
+      });
+      box.innerHTML = html;
+    }
+  }
+  window.openFavsModal = function(){ renderFavs(); el('favs-modal').classList.add('show'); };
+  window.closeFavsModal = function(){ el('favs-modal').classList.remove('show'); };
+  window.removeFav = function(i){ var list = favs(); list.splice(i,1); lsSet('wc-favs', list); syncFavButtons(); renderFavs(); };
+  function copyRaw(text){
+    navigator.clipboard.writeText(text).then(function(){
+      if (typeof flashGreen === 'function') flashGreen();
+      showToast('Скопировано: ' + text);
+    });
+  }
+  window.copyFav = function(i){ var list = favs(); if (list[i]) copyRaw(list[i].c); };
+  window.copyCod = function(){ var c = el('cod-code'); if (c) copyRaw(c.innerText); };
+
+  /* ---- Статистика копирований ---- */
+  var stats = lsGet('wc-stats', { copies: 0, uniq: [] });
+  function bumpCopy(code){
+    stats.copies++;
+    if (stats.uniq.indexOf(code) < 0) stats.uniq.push(code);
+    lsSet('wc-stats', stats); renderStats();
+  }
+  function renderStats(){
+    var best = lsGet('wc-quiz-best', null);
+    var e = el('cod-stats');
+    if (e) e.textContent = 'Скопировано: ' + stats.copies + ' · Уникальных команд: ' + stats.uniq.length +
+                           (best !== null && best !== undefined ? ' · Рекорд тренажёра: ' + best + '/10' : '');
+  }
+  if (typeof window.copyCode === 'function'){
+    var origCopy = window.copyCode;
+    window.copyCode = function(cardElement){
+      try {
+        var c = cardElement && cardElement.querySelector ? cardElement.querySelector('.command-code') : null;
+        if (c) bumpCopy(norm(c.innerText));
+      } catch(e){}
+      return origCopy(cardElement);
+    };
+  }
+
+  /* ---- Команда дня ---- */
+  var ds = (function(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); })();
+  var seed = 0, i2;
+  for (i2 = 0; i2 < ds.length; i2++) seed = (seed * 31 + ds.charCodeAt(i2)) >>> 0;
+  var dayCard = CARDS[seed % CARDS.length];
+  if (dayCard){
+    var di = cardInfo(dayCard);
+    var t1 = el('cod-title'), c1 = el('cod-code');
+    if (t1) t1.textContent = di.t + (di.os ? ' · ' + di.os : '');
+    if (c1) c1.textContent = di.c;
+  }
+  renderStats();
+
+  /* ---- Тренажёр ---- */
+  var quiz = { mode: null, pool: [], order: [], idx: 0, score: 0, locked: false };
+  function shuffle(a){
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x;
+    }
+    return a;
+  }
+  function poolBuild(mode){
+    var opts = [];
+    CARDS.forEach(function(card){
+      var info = cardInfo(card);
+      if (mode === 'hk'){
+        if (info.c && info.t && card.querySelector('.hotkey-badge')) opts.push({ q: info.t, a: norm(info.c) });
+      } else {
+        if (info.c && info.d) opts.push({ q: info.d, a: norm(info.c) });
+      }
+    });
+    return opts;
+  }
+  function bestLine(){
+    var best = lsGet('wc-quiz-best', null);
+    var games = lsGet('wc-quiz-games', 0);
+    el('quiz-best-line').textContent = best !== null ? 'Твой рекорд: ' + best + '/10' + (games ? ' · сыграно раундов: ' + games : '') : 'Раундов пока не было — время поставить рекорд!';
+  }
+  window.showQuizStart = function(){
+    bestLine();
+    el('quiz-start').style.display = '';
+    el('quiz-game').style.display = 'none';
+    el('quiz-result').style.display = 'none';
+  };
+  window.startQuiz = function(mode){
+    var pool = poolBuild(mode);
+    if (pool.length < 4){ showToast('Недостаточно карточек для тренажёра'); return; }
+    quiz.mode = mode; quiz.pool = pool; quiz.score = 0; quiz.locked = false;
+    var idxs = shuffle(pool.map(function(_, i){ return i; })).slice(0, Math.min(10, pool.length));
+    quiz.order = idxs; quiz.idx = 0;
+    el('quiz-start').style.display = 'none';
+    el('quiz-result').style.display = 'none';
+    el('quiz-game').style.display = '';
+    renderQ();
+  };
+  function quizTotal(){ return quiz.order.length; }
+  function renderQ(){
+    var item = quiz.pool[quiz.order[quiz.idx]];
+    el('quiz-progress').textContent = 'Вопрос ' + (quiz.idx + 1) + '/' + quizTotal();
+    el('quiz-score').textContent = 'Счёт: ' + quiz.score;
+    el('quiz-q').textContent = (quiz.mode === 'hk' ? 'Горячая клавиша для: «' : 'Что выполняет команда: «') + item.q + '»?';
+    var others = quiz.pool.filter(function(x, i){
+      return quiz.order.indexOf(i) < 0 && norm(x.a) !== item.a;
+    });
+    others = shuffle(others).slice(0, 3);
+    var opts = shuffle([item].concat(others).map(function(x){ return x.a; }));
+    var box = el('quiz-opts'), html = '';
+    opts.forEach(function(o){
+      html += '<button class="quiz-opt" data-a="' + esc(o) + '" onclick="quizPick(this)">' + esc(o) + '</button>';
+    });
+    box.innerHTML = html;
+    quiz.locked = false;
+  }
+  window.quizPick = function(btn){
+    if (quiz.locked) return;
+    quiz.locked = true;
+    var correct = btn.getAttribute('data-a') === quiz.pool[quiz.order[quiz.idx]].a;
+    if (correct) quiz.score++;
+    [].slice.call(el('quiz-opts').children).forEach(function(b){
+      b.disabled = true;
+      if (b.getAttribute('data-a') === quiz.pool[quiz.order[quiz.idx]].a) b.classList.add('ok');
+      else if (b === btn) b.classList.add('bad');
+    });
+    setTimeout(function(){
+      quiz.idx++;
+      if (quiz.idx >= quizTotal()) finishQuiz(); else renderQ();
+    }, correct ? 450 : 900);
+  };
+  function finishQuiz(){
+    var best = lsGet('wc-quiz-best', 0);
+    if (quiz.score > best) lsSet('wc-quiz-best', quiz.score);
+    var games = lsGet('wc-quiz-games', 0); lsSet('wc-quiz-games', games + 1);
+    var best2 = Math.max(best, quiz.score);
+    el('quiz-game').style.display = 'none';
+    el('quiz-result').style.display = '';
+    el('quiz-result-line').innerHTML = 'Ты набрал <b>' + quiz.score + '/' + quizTotal() + '</b>. Рекорд: <b>' + best2 + '/10</b>.' +
+      (quiz.score === quizTotal() ? ' Идеально!' : quiz.score >= 7 ? ' Отличный результат!' : ' Потренируйся ещё — команды подсказки всегда под рукой.');
+  }
+  window.quizAgain = function(){ startQuiz(quiz.mode || 'cmd'); };
+  window.closeQuizModal = function(){ el('quiz-modal').classList.remove('show'); };
+  el('quiz-modal').addEventListener('click', function(){ if (!el('quiz-modal').classList.contains('show')) showQuizStart(); });
+
+  /* ---- Наверх ---- */
+  var btt = el('back-to-top');
+  window.addEventListener('scroll', function(){
+    if (!btt) return;
+    if ((window.pageYOffset || document.documentElement.scrollTop) > 400) btt.classList.add('show');
+    else btt.classList.remove('show');
+  }, { passive: true });
+
+  syncFavButtons();
 })();
 </script>
 </body>
