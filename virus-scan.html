@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Как проверить компьютер на вирусы — Защитник Windows и бесплатные сканеры | WinCommands</title>
+  <meta name="description" content="Полная проверка компьютера на вирусы: Защитник Windows, автономное сканирование, Microsoft Safety Scanner (mrt), Dr.Web CureIt! и Kaspersky Virus Removal Tool. Что делать с найденными угрозами.">
+  <link rel="canonical" href="https://win-commands.ru/virus-scan.html">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Как проверить компьютер на вирусы — Защитник Windows и бесплатные сканеры | WinCommands">
+  <meta property="og:description" content="Полная проверка компьютера на вирусы: Защитник Windows, автономное сканирование, Microsoft Safety Scanner (mrt), Dr.Web CureIt! и Kaspersky Virus Removal Tool. Что делать с найденными угрозами.">
+  <meta property="og:url" content="https://win-commands.ru/virus-scan.html">
+  <meta property="og:image" content="https://win-commands.ru/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Как проверить компьютер на вирусы — Защитник Windows и бесплатные сканеры | WinCommands">
+  <meta name="twitter:description" content="Полная проверка компьютера на вирусы: Защитник Windows, автономное сканирование, Microsoft Safety Scanner (mrt), Dr.Web CureIt! и Kaspersky Virus Removal Tool. Что делать с найденными угрозами.">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Как проверить компьютер на вирусы — Защитник Windows и бесплатные сканеры",
+  "description": "Полная проверка компьютера на вирусы: Защитник Windows, автономное сканирование, Microsoft Safety Scanner (mrt), Dr.Web CureIt! и Kaspersky Virus Removal Tool. Что делать с найденными угрозами.",
+  "datePublished": "2026-12-11",
+  "author": {
+    "@type": "Organization",
+    "name": "WinCommands"
+  },
+  "mainEntityOfPage": "https://win-commands.ru/virus-scan.html"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Защитника достаточно?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да, если базы обновлены: он встроен в Windows и по независимым тестам не хуже большинства сторонних антивирусов. Второй сканер нужен, когда что-то подозрительно."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Можно ли проверить флешку?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да. Вставь флешку, в Защитнике выбери «Параметры сканирования» → «Выборочное сканирование» и укажи букву флешки."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "mrt ничего не нашёл — значит вирусов нет?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "mrt — быстрая проверка популярных угроз, а не полный аудит. Пустой результат — не гарантия: при подозрениях делай полное или автономное сканирование."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Вирус перекрывает запуск антивируса",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Запусти автономное сканирование Защитника — оно работает до загрузки Windows, поэтому запущенный вирус не сможет сопротивляться."
+      }
+    }
+  ]
+}</script>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --code-bg: #090d16;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 72px; }
+    header.top {
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { color: var(--text-main); font-weight: 700; text-decoration: none; font-size: 1.05rem; }
+    .brand span { color: var(--accent-color); }
+    .top-link {
+      color: var(--accent-color); text-decoration: none; font-weight: 600;
+      border: 1px solid var(--accent-color); border-radius: 8px;
+      padding: 7px 14px; font-size: 0.9rem; white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .top-link:hover { background: var(--accent-color); color: #0f172a; }
+    h1 { font-size: 1.75rem; line-height: 1.3; margin: 28px 0 10px; }
+    h1 .hl { color: var(--accent-color); }
+    .lead { color: var(--text-muted); font-size: 1.02rem; margin-bottom: 8px; }
+    .meta-line { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 26px; }
+    h2 { font-size: 1.3rem; margin: 2.1rem 0 0.7rem; color: var(--text-main); }
+    h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; color: var(--text-main); }
+    p { margin-bottom: 0.8rem; color: #cbd5e1; }
+    ul, ol { margin: 0 0 0.9rem 1.3rem; color: #cbd5e1; }
+    li { margin-bottom: 0.35rem; }
+    .cmd-block {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+    }
+    .cmd-block .cap { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .cmd-block code {
+      display: block; background: var(--code-bg); color: var(--accent-color);
+      padding: 0.7rem 0.85rem; border-radius: 8px; overflow-x: auto;
+      font-family: Consolas, 'Courier New', monospace; font-size: 0.92rem;
+      word-break: break-all; cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .cmd-block code:hover { background: #101828; }
+    .cmd-block .copied { display: none; color: #10b981; font-size: 0.8rem; margin-top: 6px; font-weight: 600; }
+    .hk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin: 1rem 0 1.4rem; }
+    .hk-item {
+      background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px; padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .hk-item .k {
+      background: var(--code-bg); color: var(--accent-color); border-radius: 8px;
+      padding: 6px 10px; font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.88rem; white-space: nowrap; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hk-item .d { color: #cbd5e1; font-size: 0.9rem; text-align: right; }
+    .tip {
+      background: rgba(56, 189, 248, 0.07);
+      border-left: 3px solid var(--accent-color);
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .tip b { color: var(--text-main); }
+    .warn {
+      background: rgba(251, 191, 36, 0.07);
+      border-left: 3px solid #fbbf24;
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .warn b { color: var(--text-main); }
+    .cta {
+      margin: 2.4rem 0; padding: 1.2rem 1.3rem;
+      background: var(--card-bg); border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 12px; text-align: center;
+    }
+    .cta p { margin-bottom: 1rem; color: var(--text-muted); }
+    .cta a {
+      display: inline-block; background: var(--accent-color); color: #0f172a;
+      font-weight: 700; text-decoration: none; border-radius: 9px;
+      padding: 11px 26px; transition: background 0.15s ease;
+    }
+    .cta a:hover { background: var(--accent-hover); color: #fff; }
+    .related { margin: 2rem 0 0; }
+    .related h2 { margin-bottom: 0.9rem; }
+    .related a {
+      display: block; background: var(--card-bg); color: var(--text-main);
+      text-decoration: none; border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px; padding: 0.85rem 1.1rem; margin-bottom: 8px;
+      font-size: 0.95rem; transition: border-color 0.15s ease;
+    }
+    .related a:hover { border-color: var(--accent-color); }
+    .related a span { color: var(--text-muted); }
+    footer.site {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin-top: 3rem; padding: 1.6rem 16px 2.2rem;
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      letter-spacing: 0.02em;
+    }
+    footer.site a { color: var(--accent-color); text-decoration: none; }
+    @media (max-width: 650px) {
+      h1 { font-size: 1.45rem; }
+      h2 { font-size: 1.15rem; }
+      .hk-item { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .hk-item .d { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="https://win-commands.ru/">Win<span>Commands</span></a>
+    <a class="top-link" href="https://win-commands.ru/">Все команды</a>
+  </header>
+  <div class="wrap">
+
+    <h1>Как проверить ПК на вирусы — <span class="hl">Защитник и бесплатные сканеры</span></h1>
+    <p class="lead">План проверки: сначала встроенный Защитник с обновлёнными базами, затем автономное сканирование, а при подозрениях — второй независимый сканер.</p>
+    <p class="meta-line">Обновлено 11.12.2026 · справочник win-commands.ru</p>
+
+    <h2>Шаг 1. Быстрая проверка Защитником Windows</h2>
+    <div class="cmd-block">
+      <div class="cap">Открыть параметры защиты (Win+R → вставь команду)</div>
+      <code onclick="copyCmd(this)">ms-settings:windowsdefender</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <p>В разделе «Защита от вирусов и угроз» нажми <b>«Быстрая проверка»</b>. Она занимает 5–15 минут и проверяет самые уязвимые места системы.</p>
+    <h2>Шаг 2. Полное и автономное сканирование</h2>
+    <p>В том же разделе открой <b>«Параметры сканирования»</b> и выбери:</p>
+    <ul>
+      <li><b>Полное сканирование</b> — проверяет все файлы на диске, может идти несколько часов. Запусти на ночь.</li>
+      <li><b>Автономное сканирование Защитника</b> — компьютер перезагружается, и проверка идёт ещё до загрузки Windows. Работает против вредоносов, которые прячутся от запущенного антивируса.</li>
+    </ul>
+    <h2>Шаг 3. Обновить антивирусные базы</h2>
+    <div class="cmd-block">
+      <div class="cap">Обновить базы Защитника (PowerShell)</div>
+      <code onclick="copyCmd(this)">Update-MpSignature</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cap">Посмотреть найденные угрозы (PowerShell)</div>
+      <code onclick="copyCmd(this)">Get-MpThreatDetection</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <h2>Шаг 4. Вторая проверка независимым сканером</h2>
+    <p>Ни один антивирус не ловит все угрозы. Если Защитник ничего не нашёл, а на ПК подозрительно — рекламные окна, тормоза, неизвестные программы — прогони одноразовый сканер:</p>
+    <ul>
+      <li><b>Dr.Web CureIt!</b> — бесплатный сканер без установки; качай только с официального сайта drweb.ru.</li>
+      <li><b>Kaspersky Virus Removal Tool</b> — бесплатный лечащий сканер с сайта kaspersky.ru.</li>
+    </ul>
+    <div class="warn"><b>Осторожно:</b> скачивай антивирусы только с официальных сайтов. «Бесплатные антивирусы» по ссылкам из писем и всплывающих окон — сами обычно и есть вирусы.</div>
+    <h2>Быстрая проверка утилитой mrt</h2>
+    <div class="cmd-block">
+      <div class="cap">Microsoft Safety Scanner (Win+R → вставь команду)</div>
+      <code onclick="copyCmd(this)">mrt</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="tip"><b>Кстати:</b> в справочнике WinCommands есть карточка с этой же командой — ищи «mrt» в разделе Win+R.</div>
+    <h2>Если вирусы найдены</h2>
+    <ol>
+      <li>Отправь найденные файлы в <b>карантин</b> или удали прямо из окна сканера.</li>
+      <li>Если угроза возвращается после удаления — запусти <b>автономное сканирование Защитника</b> и проверь вторым сканером.</li>
+      <li>Если и это не помогает — сохрани важные файлы на флешку и переустанови Windows начисто.</li>
+    </ol>
+    <h2>Профилактика — чтобы не было следующего раза</h2>
+    <ul>
+      <li>Держи Windows обновлённым — многие вирусы приходят через дыры в системе.</li>
+      <li>Не открывай вложения из незнакомых писем и .exe из мессенджеров.</li>
+      <li>«Активаторы» и сборки Windows с файлообменников — главный источник троянцев. Просьба любого «активатора» выключить антивирус — верный знак, что антивирус туда пустить не должен.</li>
+      <li>Не отключай Защитник и UAC «для ускорения ПК» — ускорения от этого нет.</li>
+    </ul>
+    <h2>Частые вопросы</h2>
+    <h3>Защитника достаточно?</h3>
+    <p>Да, если базы обновлены: он встроен в Windows и по независимым тестам не хуже большинства сторонних антивирусов. Второй сканер нужен, когда что-то подозрительно.</p>
+    <h3>Можно ли проверить флешку?</h3>
+    <p>Да. Вставь флешку, в Защитнике выбери «Параметры сканирования» → «Выборочное сканирование» и укажи букву флешки.</p>
+    <h3>mrt ничего не нашёл — значит вирусов нет?</h3>
+    <p>mrt — быстрая проверка популярных угроз, а не полный аудит. Пустой результат — не гарантия: при подозрениях делай полное или автономное сканирование.</p>
+    <h3>Вирус перекрывает запуск антивируса</h3>
+    <p>Запусти автономное сканирование Защитника — оно работает до загрузки Windows, поэтому запущенный вирус не сможет сопротивляться.</p>
+
+<div class="related">
+      <h2>Читайте также</h2>
+      <a href="https://win-commands.ru/windows-updates.html">Как отключить обновления Windows (или отложить) <span>→</span></a>
+      <a href="https://win-commands.ru/clean-c-drive.html">Как очистить диск C на Windows — освободить место без программ <span>→</span></a>
+      <a href="https://win-commands.ru/internet-fix.html">Пропал интернет на Windows — как починить за 5 минут <span>→</span></a>
+    </div>
+    <div class="cta">
+      <p>Больше команд для CMD, PowerShell, Linux и macOS — в справочнике WinCommands.</p>
+      <a href="https://win-commands.ru/">Открыть справочник команд →</a>
+    </div>
+    
+  </div>
+  <footer class="site">
+    WinCommands <span>v1</span> &middot; &copy; 2026 <a href="https://win-commands.ru/">win-commands.ru</a>
+  </footer>
+  <script>
+    function copyCmd(el) {
+      var t = el.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = t; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      var note = el.parentElement.querySelector('.copied');
+      if (note) { note.style.display = 'block'; setTimeout(function(){ note.style.display = 'none'; }, 1600); }
+    }
+  </script>
+</body>
+</html>

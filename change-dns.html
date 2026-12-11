@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Как сменить DNS в Windows — Google, Cloudflare и Яндекс | WinCommands</title>
+  <meta name="description" content="Как сменить DNS-сервер в Windows 10 и 11 через ncpa.cpl: Google 8.8.8.8, Cloudflare 1.1.1.1, Яндекс 77.88.8.8. Настройка DNS на роутере и очистка кэша ipconfig /flushdns.">
+  <link rel="canonical" href="https://win-commands.ru/change-dns.html">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Как сменить DNS в Windows — Google, Cloudflare и Яндекс | WinCommands">
+  <meta property="og:description" content="Как сменить DNS-сервер в Windows 10 и 11 через ncpa.cpl: Google 8.8.8.8, Cloudflare 1.1.1.1, Яндекс 77.88.8.8. Настройка DNS на роутере и очистка кэша ipconfig /flushdns.">
+  <meta property="og:url" content="https://win-commands.ru/change-dns.html">
+  <meta property="og:image" content="https://win-commands.ru/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Как сменить DNS в Windows — Google, Cloudflare и Яндекс | WinCommands">
+  <meta name="twitter:description" content="Как сменить DNS-сервер в Windows 10 и 11 через ncpa.cpl: Google 8.8.8.8, Cloudflare 1.1.1.1, Яндекс 77.88.8.8. Настройка DNS на роутере и очистка кэша ipconfig /flushdns.">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Как сменить DNS в Windows — Google, Cloudflare и Яндекс",
+  "description": "Как сменить DNS-сервер в Windows 10 и 11 через ncpa.cpl: Google 8.8.8.8, Cloudflare 1.1.1.1, Яндекс 77.88.8.8. Настройка DNS на роутере и очистка кэша ipconfig /flushdns.",
+  "datePublished": "2026-12-11",
+  "author": {
+    "@type": "Organization",
+    "name": "WinCommands"
+  },
+  "mainEntityOfPage": "https://win-commands.ru/change-dns.html"
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Смена DNS ускорит скачивание файлов и игры?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Нет. DNS влияет только на время перевода имени в адрес — то есть на скорость открытия сайтов и входа в онлайн-игры. Скорость скачивания от него не зависит."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Какой DNS самый быстрый?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Зависит от твоего провайдера и города. Попробуй по очереди 1.1.1.1, 8.8.8.8 и 77.88.8.8 — оставь тот, с которым сайты открываются быстрее всего."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Нужно ли перезагружать компьютер?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Не обязательно. Достаточно выполнить ipconfig /flushdns и переподключиться к сети."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Сайты всё равно не открываются",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Пройдись по инструкции про пропавший интернет — там диагностика от простого к сложному."
+      }
+    }
+  ]
+}</script>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --code-bg: #090d16;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 72px; }
+    header.top {
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { color: var(--text-main); font-weight: 700; text-decoration: none; font-size: 1.05rem; }
+    .brand span { color: var(--accent-color); }
+    .top-link {
+      color: var(--accent-color); text-decoration: none; font-weight: 600;
+      border: 1px solid var(--accent-color); border-radius: 8px;
+      padding: 7px 14px; font-size: 0.9rem; white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .top-link:hover { background: var(--accent-color); color: #0f172a; }
+    h1 { font-size: 1.75rem; line-height: 1.3; margin: 28px 0 10px; }
+    h1 .hl { color: var(--accent-color); }
+    .lead { color: var(--text-muted); font-size: 1.02rem; margin-bottom: 8px; }
+    .meta-line { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 26px; }
+    h2 { font-size: 1.3rem; margin: 2.1rem 0 0.7rem; color: var(--text-main); }
+    h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; color: var(--text-main); }
+    p { margin-bottom: 0.8rem; color: #cbd5e1; }
+    ul, ol { margin: 0 0 0.9rem 1.3rem; color: #cbd5e1; }
+    li { margin-bottom: 0.35rem; }
+    .cmd-block {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+    }
+    .cmd-block .cap { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .cmd-block code {
+      display: block; background: var(--code-bg); color: var(--accent-color);
+      padding: 0.7rem 0.85rem; border-radius: 8px; overflow-x: auto;
+      font-family: Consolas, 'Courier New', monospace; font-size: 0.92rem;
+      word-break: break-all; cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .cmd-block code:hover { background: #101828; }
+    .cmd-block .copied { display: none; color: #10b981; font-size: 0.8rem; margin-top: 6px; font-weight: 600; }
+    .hk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin: 1rem 0 1.4rem; }
+    .hk-item {
+      background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px; padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .hk-item .k {
+      background: var(--code-bg); color: var(--accent-color); border-radius: 8px;
+      padding: 6px 10px; font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.88rem; white-space: nowrap; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hk-item .d { color: #cbd5e1; font-size: 0.9rem; text-align: right; }
+    .tip {
+      background: rgba(56, 189, 248, 0.07);
+      border-left: 3px solid var(--accent-color);
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .tip b { color: var(--text-main); }
+    .warn {
+      background: rgba(251, 191, 36, 0.07);
+      border-left: 3px solid #fbbf24;
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .warn b { color: var(--text-main); }
+    .cta {
+      margin: 2.4rem 0; padding: 1.2rem 1.3rem;
+      background: var(--card-bg); border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 12px; text-align: center;
+    }
+    .cta p { margin-bottom: 1rem; color: var(--text-muted); }
+    .cta a {
+      display: inline-block; background: var(--accent-color); color: #0f172a;
+      font-weight: 700; text-decoration: none; border-radius: 9px;
+      padding: 11px 26px; transition: background 0.15s ease;
+    }
+    .cta a:hover { background: var(--accent-hover); color: #fff; }
+    .related { margin: 2rem 0 0; }
+    .related h2 { margin-bottom: 0.9rem; }
+    .related a {
+      display: block; background: var(--card-bg); color: var(--text-main);
+      text-decoration: none; border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px; padding: 0.85rem 1.1rem; margin-bottom: 8px;
+      font-size: 0.95rem; transition: border-color 0.15s ease;
+    }
+    .related a:hover { border-color: var(--accent-color); }
+    .related a span { color: var(--text-muted); }
+    footer.site {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin-top: 3rem; padding: 1.6rem 16px 2.2rem;
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      letter-spacing: 0.02em;
+    }
+    footer.site a { color: var(--accent-color); text-decoration: none; }
+    @media (max-width: 650px) {
+      h1 { font-size: 1.45rem; }
+      h2 { font-size: 1.15rem; }
+      .hk-item { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .hk-item .d { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="https://win-commands.ru/">Win<span>Commands</span></a>
+    <a class="top-link" href="https://win-commands.ru/">Все команды</a>
+  </header>
+  <div class="wrap">
+
+    <h1>Как сменить DNS в Windows — <span class="hl">Google, Cloudflare, Яндекс</span></h1>
+    <p class="lead">DNS — «телефонная книга» интернета. Когда сервер провайдера тормозит, сайты открываются по 5–10 секунд. Смена DNS занимает две минуты и часто заметно ускоряет всё.</p>
+    <p class="meta-line">Обновлено 11.12.2026 · справочник win-commands.ru</p>
+
+    <h2>Зачем менять DNS-сервер</h2>
+    <ul>
+      <li><b>Скорость.</b> Пока DNS не перевёл имя сайта в IP-адрес, страница не начнёт загружаться. Публичные DNS обычно отвечают быстрее сервера провайдера.</li>
+      <li><b>Надёжность.</b> Если у провайдера «падает» DNS, сайты не открываются, хотя интернет есть. Свой DNS решает проблему.</li>
+      <li><b>Фильтрация.</b> Некоторые публичные DNS блокируют опасные и взрослые сайты на уровне сервера.</li>
+    </ul>
+    <h2>Публичные DNS-серверы</h2>
+    <ul>
+      <li><b>Google:</b> основной 8.8.8.8, альтернативный 8.8.4.4 — классика, быстро и стабильно.</li>
+      <li><b>Cloudflare:</b> основной 1.1.1.1, альтернативный 1.0.0.1 — один из самых быстрых в мире.</li>
+      <li><b>Яндекс:</b> основной 77.88.8.8, альтернативный 77.88.8.1 — серверы в России, низкий пинг, встроенная защита от фишинговых и опасных сайтов.</li>
+    </ul>
+    <div class="tip"><b>Совет:</b> заполняй обе строки. Если основной DNS не ответит, Windows возьмёт альтернативный — интернет не «зависнет».</div>
+    <h2>Способ 1. Смена DNS на самом компьютере</h2>
+    <div class="cmd-block">
+      <div class="cap">Открыть сетевые подключения (Win+R → вставь команду)</div>
+      <code onclick="copyCmd(this)">ncpa.cpl</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <ol>
+      <li>Нажми <b>Win+R</b>, вставь <b>ncpa.cpl</b> и нажми Enter.</li>
+      <li>Правой кнопкой по подключению (Wi-Fi или Ethernet) → <b>Свойства</b>.</li>
+      <li>Выдели <b>«IP версии 4 (TCP/IPv4)»</b> → кнопка <b>Свойства</b>.</li>
+      <li>Отметь <b>«Использовать следующие адреса DNS-серверов»</b>.</li>
+      <li>Впиши <b>Предпочитаемый</b> и <b>Альтернативный</b> серверы из списка выше → OK.</li>
+      <li>Свойства IPv6 оставь на «авто» — большинство сайтов работают по IPv4.</li>
+    </ol>
+    <h2>Способ 2. Смена DNS на роутере</h2>
+    <p>Так DNS обновится сразу для всех устройств: телефонов, ноутбуков, приставок. Открой в браузере страницу настроек роутера — обычно <b>192.168.0.1</b> или <b>192.168.1.1</b>, логин и пароль есть на наклейке снизу. Найди раздел <b>WAN / «Интернет»</b>, поля <b>DNS-сервер 1</b> и <b>DNS-сервер 2</b>, впиши адреса и сохрани.</p>
+    <div class="warn"><b>Осторожно:</b> меняй только поля DNS. Случайная правка других WAN-настроек отключит интернет сразу для всех устройств.</div>
+    <h2>Очистить кэш DNS после смены</h2>
+    <div class="cmd-block">
+      <div class="cap">Очистить кэш DNS</div>
+      <code onclick="copyCmd(this)">ipconfig /flushdns</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cap">Проверить, какой DNS активен</div>
+      <code onclick="copyCmd(this)">ipconfig /all</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <p>В выводе ipconfig /all найди строку <b>DNS-серверы</b> — там должны быть новые адреса.</p>
+    <h2>Как вернуть всё обратно</h2>
+    <p>В свойствах IPv4 отметь <b>«Получать адрес DNS-сервера автоматически»</b> → OK. На роутере достаточно очистить поля DNS — он вернётся к настройкам провайдера.</p>
+    <h2>Частые вопросы</h2>
+    <h3>Смена DNS ускорит скачивание файлов и игры?</h3>
+    <p>Нет. DNS влияет только на время перевода имени в адрес — то есть на скорость открытия сайтов и входа в онлайн-игры. Скорость скачивания от него не зависит.</p>
+    <h3>Какой DNS самый быстрый?</h3>
+    <p>Зависит от твоего провайдера и города. Попробуй по очереди 1.1.1.1, 8.8.8.8 и 77.88.8.8 — оставь тот, с которым сайты открываются быстрее всего.</p>
+    <h3>Нужно ли перезагружать компьютер?</h3>
+    <p>Не обязательно. Достаточно выполнить ipconfig /flushdns и переподключиться к сети.</p>
+    <h3>Сайты всё равно не открываются</h3>
+    <p>Пройдись по инструкции про пропавший интернет — там диагностика от простого к сложному.</p>
+
+<div class="related">
+      <h2>Читайте также</h2>
+      <a href="https://win-commands.ru/internet-fix.html">Пропал интернет на Windows — как починить за 5 минут <span>→</span></a>
+      <a href="https://win-commands.ru/speed-up-pc.html">Как ускорить компьютер через CMD — 5 рабочих способов <span>→</span></a>
+      <a href="https://win-commands.ru/clear-cache.html">Как очистить кэш браузера — Chrome, Edge, Firefox, Яндекс <span>→</span></a>
+    </div>
+    <div class="cta">
+      <p>Больше команд для CMD, PowerShell, Linux и macOS — в справочнике WinCommands.</p>
+      <a href="https://win-commands.ru/">Открыть справочник команд →</a>
+    </div>
+    
+  </div>
+  <footer class="site">
+    WinCommands <span>v1</span> &middot; &copy; 2026 <a href="https://win-commands.ru/">win-commands.ru</a>
+  </footer>
+  <script>
+    function copyCmd(el) {
+      var t = el.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = t; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      var note = el.parentElement.querySelector('.copied');
+      if (note) { note.style.display = 'block'; setTimeout(function(){ note.style.display = 'none'; }, 1600); }
+    }
+  </script>
+</body>
+</html>
