@@ -547,7 +547,7 @@
 
     .sub-label {
       font-size: 0.95rem;
-      color: var(--accent-color);
+      color: var(--text-main);
       font-weight: 600;
       margin-right: 0.4rem;
     }
@@ -676,6 +676,7 @@
       flex-wrap: wrap;
     }
     body.variants-mode .command-card:not(.variants-open) { opacity: 0.2; }
+    body.variants-mode { overflow: hidden; }
     #variants-backdrop {
       position: fixed;
       inset: 0;
@@ -1061,6 +1062,12 @@
 .command-card.cat-glow { animation: catGlow 1.5s ease-out; }
 html[data-theme="light"] { --bg-color:#f1f5f9; --card-bg:#ffffff; --accent-color:#0284c7; --accent-hover:#0369a1; --text-main:#0f172a; --text-muted:#475569; --header-bg:rgba(241,245,249,0.92); --code-bg:#e2e8f0; --modal-bg:#ffffff; }
 @media (prefers-reduced-motion: reduce) { .command-card.cat-glow { animation: none; } }
+
+/* v6.0.1: светлая тема для плашки подразделов */
+html[data-theme="light"] .sub-bar { background: rgba(226, 232, 240, 0.75); border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .sub-btn { background: rgba(255, 255, 255, 0.85); color: #334155; border-color: rgba(15, 23, 42, 0.15); }
+html[data-theme="light"] .sub-btn:hover { color: #0f172a; border-color: #0284c7; }
+html[data-theme="light"] .sub-btn.active { color: #ffffff; }
   </style>
 
   <!-- Yandex.Metrika counter -->
@@ -2495,7 +2502,7 @@ html[data-theme="light"] { --bg-color:#f1f5f9; --card-bg:#ffffff; --accent-color
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Следующий виртуальный стол</h3><p>Переход между Space-столами</p></div><code class="command-code">ctrl+←/→</code></div>
           <div class="command-card copyable" data-cat="ui" onclick="copyCode(this)"><div class="command-info"><h3>Launchpad</h3><p>Сетка всех приложений</p></div><code class="command-code">f4</code></div></div>
   </main>
-  <footer id="site-footer">WinCommands <span class="footer-ver">v6.0</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a></div></footer>
+  <footer id="site-footer">WinCommands <span class="footer-ver">v6.0.1</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a></div></footer>
 
   <div id="toast">Скопировано в буфер обмена!</div>
 
