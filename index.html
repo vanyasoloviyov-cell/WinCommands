@@ -1141,27 +1141,12 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
         <button class="btn-primary" onclick="openOsSelectModal()">Перейти к командам</button>
         <button class="btn-secondary" onclick="openInstructions()">📖 Инструкция</button>
         <button class="btn-secondary" onclick="openFavsModal()">★ Избранное <span id="fav-count-hero"></span></button>
+        <button class="btn-secondary" onclick="openQuizModal()">🎯 Тренажёр</button>
       </div>
     </div>
   </div>
 
-    <!-- === v6.1: КОМАНДА ДНЯ + СТАТИСТИКА === -->
-  <div id="cod-widget" class="cod-widget">
-    <div class="cod-card">
-      <div class="cod-main">
-        <div class="cod-label">Команда дня</div>
-        <div class="cod-title" id="cod-title">&nbsp;</div>
-        <code class="cod-code" id="cod-code">&nbsp;</code>
-        <div class="cod-stats" id="cod-stats"></div>
-      </div>
-      <div class="cod-actions">
-        <button class="cod-btn" onclick="copyCod()">Копировать</button>
-        <button class="cod-btn ghost" onclick="openFavsModal()">★ Избранное</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- === v6.1: МОДАЛЬНОЕ ОКНО "ИЗБРАННОЕ" === -->
+    <!-- === v6.1: МОДАЛЬНОЕ ОКНО "ИЗБРАННОЕ" === -->
   <div id="favs-modal" class="modal-overlay">
     <div class="modal-card">
       <button class="modal-close" onclick="closeFavsModal()">&times;</button>
@@ -1360,6 +1345,24 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
 
   <!-- === ОСНОВНОЙ КОНТЕНТ === -->
   <main>
+
+  <!-- === v6.1: КОМАНДА ДНЯ + СТАТИСТИКА === -->
+  <div id="cod-widget" class="cod-widget">
+    <div class="cod-card">
+      <div class="cod-main">
+        <div class="cod-label">Команда дня</div>
+        <div class="cod-title" id="cod-title">&nbsp;</div>
+        <code class="cod-code" id="cod-code">&nbsp;</code>
+        <div class="cod-stats" id="cod-stats"></div>
+      </div>
+      <div class="cod-actions">
+        <button class="cod-btn" onclick="copyCod()">Копировать</button>
+        <button class="cod-btn ghost" onclick="openFavsModal()">★ Избранное</button>
+        <button class="cod-btn ghost" onclick="openQuizModal()">Тренажёр</button>
+      </div>
+    </div>
+  </div>
+
     <!-- WINDOWS -->
     <div id="os-windows" class="os-section active-os">
       <section id="win-r" class="tab-content active">
@@ -2598,7 +2601,7 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
           <div class="command-card"><div class="command-info"><h3>Следующий виртуальный стол</h3><p>Переход между Space-столами</p></div><code class="command-code hotkey-badge">ctrl+←/→</code></div>
           <div class="command-card"><div class="command-info"><h3>Launchpad</h3><p>Сетка всех приложений</p></div><code class="command-code hotkey-badge">f4</code></div></div></section></div>
   </main>
-  <footer id="site-footer">WinCommands <span class="footer-ver">v6.1</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a></div></footer>
+  <footer id="site-footer">WinCommands <span class="footer-ver">v6.1.1</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a></div></footer>
 
   <div id="toast">Скопировано в буфер обмена!</div>
 
@@ -3452,14 +3455,22 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
       box.innerHTML = html;
     }
   }
-  window.openFavsModal = function(){ renderFavs(); el('favs-modal').classList.add('show'); };
-  window.closeFavsModal = function(){ el('favs-modal').classList.remove('show'); };
+  window.openFavsModal = function(){ renderFavs(); el('favs-modal').classList.add('active'); };
+  window.closeFavsModal = function(){ animateModalClose('favs-modal'); };
   window.removeFav = function(i){ var list = favs(); list.splice(i,1); lsSet('wc-favs', list); syncFavButtons(); renderFavs(); };
   function copyRaw(text){
-    navigator.clipboard.writeText(text).then(function(){
-      if (typeof flashGreen === 'function') flashGreen();
-      showToast('Скопировано: ' + text);
-    });
+    function done(){ if (typeof flashGreen === 'function') flashGreen(); showToast('Скопировано: ' + text); }
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly','');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta); done();
+      } catch(e){ showToast('Не удалось скопировать'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
   }
   window.copyFav = function(i){ var list = favs(); if (list[i]) copyRaw(list[i].c); };
   window.copyCod = function(){ var c = el('cod-code'); if (c) copyRaw(c.innerText); };
@@ -3587,8 +3598,8 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
       (quiz.score === quizTotal() ? ' Идеально!' : quiz.score >= 7 ? ' Отличный результат!' : ' Потренируйся ещё — команды подсказки всегда под рукой.');
   }
   window.quizAgain = function(){ startQuiz(quiz.mode || 'cmd'); };
-  window.closeQuizModal = function(){ el('quiz-modal').classList.remove('show'); };
-  el('quiz-modal').addEventListener('click', function(){ if (!el('quiz-modal').classList.contains('show')) showQuizStart(); });
+  window.closeQuizModal = function(){ animateModalClose('quiz-modal'); };
+  window.openQuizModal = function(){ showQuizStart(); el('quiz-modal').classList.add('active'); };
 
   /* ---- Наверх ---- */
   var btt = el('back-to-top');
