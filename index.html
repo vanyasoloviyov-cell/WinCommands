@@ -1151,6 +1151,13 @@ html[data-theme="light"] .quiz-opt { border-color: rgba(15,23,42,.14); }
     /* === v6.2: ссылка на статейный раздел в футере === */
     .footer-more { color: var(--accent-color) !important; font-weight: 600; }
     .footer-more:hover { text-decoration: underline; }
+
+    /* === v6.3.0: капча и лимит сообщений === */
+    .suggest-captcha { display: flex; align-items: center; gap: .6rem; margin-top: .9rem; flex-wrap: wrap; }
+    .suggest-captcha-q { color: var(--text-main); font-size: .9rem; }
+    .suggest-captcha-q b { color: var(--accent-color); }
+    .suggest-captcha .chat-input { width: 90px; flex: none; }
+    .suggest-limit { margin-top: .8rem; padding: .7rem .9rem; border-radius: 10px; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.4); color: var(--text-main); font-size: .9rem; }
 </style>
 </head>
 <body>
@@ -1310,7 +1317,12 @@ html[data-theme="light"] .quiz-opt { border-color: rgba(15,23,42,.14); }
         Напишите команду или идею, которую хотите видеть в справочнике. Разработчик получит её письмом на почту!
       </p>
       <textarea id="suggestText" class="feedback-textarea" placeholder="Например: Добавьте команду для очистки кэша DNS в Windows..."></textarea>
-      <button class="btn-primary" style="margin-top: 1.2rem; width: 100%;" onclick="sendUserSuggestion()">Отправить разработчику</button>
+      <div class="suggest-captcha">
+        <span class="suggest-captcha-q">🤖 Защита от роботов: сколько будет <b id="suggest-captcha-q"></b>?</span>
+        <input type="text" id="suggestCaptcha" class="chat-input" inputmode="numeric" maxlength="4" placeholder="Ответ">
+      </div>
+      <div id="suggest-limit" class="suggest-limit" style="display:none;"></div>
+      <button class="btn-primary" id="suggest-send-btn" style="margin-top: 1.2rem; width: 100%;" onclick="sendUserSuggestion()">Отправить разработчику</button>
       <div id="suggestMailto" style="margin-top: 0.6rem;"></div>
     </div>
   </div>
@@ -2634,7 +2646,7 @@ html[data-theme="light"] .quiz-opt { border-color: rgba(15,23,42,.14); }
           <div class="command-card"><div class="command-info"><h3>Следующий виртуальный стол</h3><p>Переход между Space-столами</p></div><code class="command-code hotkey-badge">ctrl+←/→</code></div>
           <div class="command-card"><div class="command-info"><h3>Launchpad</h3><p>Сетка всех приложений</p></div><code class="command-code hotkey-badge">f4</code></div></div></section></div>
   </main>
-  <footer id="site-footer">WinCommands <span class="footer-ver">v6.2.2</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a><a href="#" class="footer-more" onclick="event.preventDefault(); openArticlesModal()">Остальное — в справочнике статей →</a></div></footer>
+  <footer id="site-footer">WinCommands <span class="footer-ver">v6.3.0</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a><a href="#" class="footer-more" onclick="event.preventDefault(); openArticlesModal()">Остальное — в справочнике статей →</a></div></footer>
 
   <div id="toast">Скопировано в буфер обмена!</div>
 
@@ -2824,10 +2836,66 @@ html[data-theme="light"] .quiz-opt { border-color: rgba(15,23,42,.14); }
       });
     }
 
+    var sugCaptcha = { a: 0, b: 0 };
+    function sugNewCaptcha() {
+      sugCaptcha.a = 1 + Math.floor(Math.random() * 9);
+      sugCaptcha.b = 1 + Math.floor(Math.random() * 9);
+      var q = document.getElementById('suggest-captcha-q');
+      if (q) q.textContent = sugCaptcha.a + ' + ' + sugCaptcha.b;
+      var inp = document.getElementById('suggestCaptcha');
+      if (inp) inp.value = '';
+    }
+    var SUGGEST_LIMIT = 3, SUGGEST_WINDOW = 5 * 60 * 1000, sugLimitTimer = null;
+    function suggestLog() {
+      var arr = [];
+      try { arr = JSON.parse(localStorage.getItem('wc-suggest-log') || '[]'); } catch (e) { arr = []; }
+      if (!Array.isArray(arr)) arr = [];
+      var now = Date.now();
+      return arr.filter(function(t){ return now - t < SUGGEST_WINDOW; });
+    }
+    function suggestWaitMs() {
+      var arr = suggestLog();
+      if (arr.length < SUGGEST_LIMIT) return 0;
+      return SUGGEST_WINDOW - (Date.now() - arr[0]);
+    }
+    function fmtWait(ms) {
+      var total = Math.ceil(ms / 1000);
+      var m = Math.floor(total / 60), sec = total % 60;
+      return m > 0 ? m + ' мин ' + sec + ' сек' : sec + ' сек';
+    }
+    function sugLimitUI() {
+      var box = document.getElementById('suggest-limit');
+      var btn = document.getElementById('suggest-send-btn');
+      if (!box || !btn) return;
+      var wait = suggestWaitMs();
+      if (wait > 0) {
+        box.style.display = '';
+        box.textContent = '🚫 Вы отправляете слишком много сообщений. Следующее можно отправить через ' + fmtWait(wait) + '.';
+        btn.disabled = true;
+        if (sugLimitTimer) clearInterval(sugLimitTimer);
+        sugLimitTimer = setInterval(function() {
+          var w = suggestWaitMs();
+          if (w <= 0) {
+            clearInterval(sugLimitTimer); sugLimitTimer = null;
+            box.style.display = 'none';
+            btn.disabled = false;
+          } else {
+            box.textContent = '🚫 Вы отправляете слишком много сообщений. Следующее можно отправить через ' + fmtWait(w) + '.';
+          }
+        }, 1000);
+      } else {
+        box.style.display = 'none';
+        btn.disabled = false;
+        if (sugLimitTimer) { clearInterval(sugLimitTimer); sugLimitTimer = null; }
+      }
+    }
     function openSuggestModal() {
+      sugNewCaptcha();
+      sugLimitUI();
       document.getElementById('suggest-modal').classList.add('active');
     }
     function closeSuggestModal() {
+      if (sugLimitTimer) { clearInterval(sugLimitTimer); sugLimitTimer = null; }
       animateModalClose('suggest-modal');
     }
 
@@ -3065,11 +3133,30 @@ html[data-theme="light"] .quiz-opt { border-color: rgba(15,23,42,.14); }
         return;
       }
 
+      var capInp = document.getElementById('suggestCaptcha');
+      var capVal = parseInt(String(capInp && capInp.value ? capInp.value : '').trim(), 10);
+      if (capVal !== sugCaptcha.a + sugCaptcha.b) {
+        showToast('Решите пример — это защита от роботов');
+        sugNewCaptcha();
+        return;
+      }
+      var sugWait = suggestWaitMs();
+      if (sugWait > 0) {
+        showToast('Вы отправляете слишком много сообщений — подождите ' + fmtWait(sugWait));
+        sugLimitUI();
+        return;
+      }
+
       let ok = await sendEmailAlert('WinCommands: идея/запрос от пользователя', `Идея/запрос от пользователя:\n"${val}"\nОС: ${currentOS}`);
       if (!ok) ok = await sendTelegramAlert(`Идея/запрос от пользователя:\n"${val}"`);
       if (ok) {
+        try {
+          var sugLog = suggestLog(); sugLog.push(Date.now());
+          localStorage.setItem('wc-suggest-log', JSON.stringify(sugLog));
+        } catch (e) {}
         showToast('Спасибо! Сообщение отправлено разработчику.');
         input.value = '';
+        sugNewCaptcha();
         closeSuggestModal();
       } else {
         showToast('Не получилось отправить автоматически.');
