@@ -1120,7 +1120,37 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
 .quiz-meta{display:flex;justify-content:space-between;color:var(--text-muted);font-size:.85rem;margin-bottom:.8rem}
 .quiz-best{color:var(--accent-color);font-weight:600}
 .quiz-hint{color:var(--text-muted);font-size:.85rem;margin-top:.9rem}
-  </style>
+  
+    /* === v6.2: БУРГЕР-МЕНЮ === */
+    .burger-btn { width: 40px; height: 40px; border-radius: 8px; background: var(--card-bg); border: 1px solid rgba(148,163,184,0.3); cursor: pointer; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; flex-shrink: 0; }
+    .burger-btn span { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--accent-color); transition: transform .2s ease, opacity .2s ease; }
+    .burger-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger-btn.open span:nth-child(2) { opacity: 0; }
+    .burger-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    #menu-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(2,6,23,0.55); z-index: 2900; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
+    #menu-overlay.open { opacity: 1; visibility: visible; }
+    #menu-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: min(300px, 85vw); background: var(--card-bg); border-right: 1px solid rgba(148,163,184,0.25); z-index: 2950; transform: translateX(-102%); transition: transform .28s cubic-bezier(.2,.8,.3,1); display: flex; flex-direction: column; padding: 1rem .8rem; gap: .35rem; box-shadow: 12px 0 30px rgba(0,0,0,.25); }
+    #menu-drawer.open { transform: translateX(0); }
+    .menu-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; padding: 0 .2rem; }
+    .menu-title { font-weight: 700; color: var(--text-main); font-size: 1.05rem; }
+    .menu-close { background: none; border: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer; padding: .3rem .5rem; border-radius: 6px; }
+    .menu-close:hover { color: var(--accent-color); background: rgba(56,189,248,0.08); }
+    .menu-item { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; padding: .65rem .7rem; border: none; border-radius: 10px; background: transparent; color: var(--text-main); font-size: .95rem; cursor: pointer; transition: background .15s ease; }
+    .menu-item:hover { background: rgba(56,189,248,0.10); }
+    .menu-item .mi-ic { width: 1.4rem; text-align: center; flex-shrink: 0; }
+    .menu-item .mi-os { margin-left: auto; font-size: .8rem; color: var(--accent-color); font-weight: 600; }
+    /* === v6.2: МОДАЛКА «СТАТЬИ» === */
+    .articles-box { max-width: 560px; width: 92%; max-height: 82vh; overflow-y: auto; }
+    .articles-sub { color: var(--text-muted); font-size: .85rem; margin: .2rem 0 1rem; }
+    .articles-list { display: flex; flex-direction: column; gap: .5rem; }
+    .articles-list a { display: block; padding: .6rem .8rem; border-radius: 10px; background: rgba(56,189,248,0.07); border: 1px solid rgba(56,189,248,0.25); color: var(--text-main); text-decoration: none; font-size: .92rem; transition: background .15s ease, border-color .15s ease, color .15s ease; }
+    .articles-list a:hover { background: rgba(56,189,248,0.15); border-color: var(--accent-color); color: var(--accent-color); }
+    @media (prefers-reduced-motion: reduce) { #menu-drawer, #menu-overlay, .burger-btn span { transition: none; } }
+
+    /* === v6.2: ссылка на статейный раздел в футере === */
+    .footer-more { color: var(--accent-color) !important; font-weight: 600; }
+    .footer-more:hover { text-decoration: underline; }
+</style>
 </head>
 <body>
 
@@ -1309,11 +1339,8 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
   <header id="header">
     <div class="header-top">
       <div class="header-left">
-        <button class="btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="openAboutModal()">О нас</button>
+        <button class="burger-btn" id="burger-btn" onclick="toggleMenu()" aria-label="Меню"><span></span><span></span><span></span></button>
         <div class="logo">🖥️ WinCommands</div>
-        <button class="os-switcher" onclick="openOsSelectModal()" id="current-os-badge">ОС: Windows</button>
-        <button class="btn-secondary ins-header-btn" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="openInstructions()">📖 Инструкция</button>
-        <button class="btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="openFavsModal()">★ Избранное <span id="fav-count-hdr"></span></button>
       </div>
       
       <nav id="nav-windows" class="os-nav">
@@ -2601,7 +2628,7 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
           <div class="command-card"><div class="command-info"><h3>Следующий виртуальный стол</h3><p>Переход между Space-столами</p></div><code class="command-code hotkey-badge">ctrl+←/→</code></div>
           <div class="command-card"><div class="command-info"><h3>Launchpad</h3><p>Сетка всех приложений</p></div><code class="command-code hotkey-badge">f4</code></div></div></section></div>
   </main>
-  <footer id="site-footer">WinCommands <span class="footer-ver">v6.1.2</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a></div></footer>
+  <footer id="site-footer">WinCommands <span class="footer-ver">v6.2</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a><a href="#" class="footer-more" onclick="event.preventDefault(); openArticlesModal()">Остальное — в справочнике статей →</a></div></footer>
 
   <div id="toast">Скопировано в буфер обмена!</div>
 
@@ -3612,5 +3639,68 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
   syncFavButtons();
 })();
 </script>
-</body>
+
+  <!-- === v6.2: БУРГЕР-МЕНЮ === -->
+  <div id="menu-overlay" onclick="toggleMenu(false)"></div>
+  <aside id="menu-drawer" aria-label="Меню сайта">
+    <div class="menu-head"><span class="menu-title">Меню</span><button class="menu-close" onclick="toggleMenu(false)">✕</button></div>
+    <button class="menu-item" onclick="toggleMenu(false); openOsSelectModal()"><span class="mi-ic">💻</span>Выбор ОС <span class="mi-os" id="current-os-badge">ОС: Windows</span></button>
+    <button class="menu-item" onclick="toggleMenu(false); openInstructions()"><span class="mi-ic">📖</span>Инструкция</button>
+    <button class="menu-item" onclick="toggleMenu(false); openFavsModal()"><span class="mi-ic">★</span>Избранное <span id="fav-count-hdr"></span></button>
+    <button class="menu-item" onclick="toggleMenu(false); openArticlesModal()"><span class="mi-ic">📚</span>Статьи</button>
+    <button class="menu-item" onclick="toggleMenu(false); openAboutModal()"><span class="mi-ic">ℹ️</span>О нас</button>
+  </aside>
+
+  <!-- === v6.2: МОДАЛКА «СТАТЬИ» === -->
+  <div id="articles-modal" class="modal-overlay" onclick="if(event.target===this) animateModalClose('articles-modal')">
+    <div class="modal-box articles-box">
+      <button class="modal-close" onclick="animateModalClose('articles-modal')">✕</button>
+      <h2>📚 Статьи справочника</h2>
+      <p class="articles-sub">17 подробных инструкций — откроются в новой вкладке</p>
+      <div class="articles-list">
+      <a href="https://win-commands.ru/wifi-password.html" target="_blank" rel="noopener">Пароль Wi-Fi</a>
+      <a href="https://win-commands.ru/clean-c-drive.html" target="_blank" rel="noopener">Очистить диск C</a>
+      <a href="https://win-commands.ru/internet-fix.html" target="_blank" rel="noopener">Пропал интернет</a>
+      <a href="https://win-commands.ru/speed-up-pc.html" target="_blank" rel="noopener">Ускорить ПК</a>
+      <a href="https://win-commands.ru/hotkeys.html" target="_blank" rel="noopener">Горячие клавиши</a>
+      <a href="https://win-commands.ru/screenshots.html" target="_blank" rel="noopener">Скриншоты</a>
+      <a href="https://win-commands.ru/saved-passwords.html" target="_blank" rel="noopener">Пароли браузера</a>
+      <a href="https://win-commands.ru/task-manager.html" target="_blank" rel="noopener">Диспетчер задач</a>
+      <a href="https://win-commands.ru/pc-info.html" target="_blank" rel="noopener">Характеристики ПК</a>
+      <a href="https://win-commands.ru/find-ip.html" target="_blank" rel="noopener">IP-адрес</a>
+      <a href="https://win-commands.ru/clear-cache.html" target="_blank" rel="noopener">Кэш браузера</a>
+      <a href="https://win-commands.ru/uninstall.html" target="_blank" rel="noopener">Удалить программу</a>
+      <a href="https://win-commands.ru/windows-updates.html" target="_blank" rel="noopener">Обновления Windows</a>
+      <a href="https://win-commands.ru/bootable-usb.html" target="_blank" rel="noopener">Как сделать загрузочную флешку Windows — Rufus и Media Creation Tool</a>
+      <a href="https://win-commands.ru/reset-password.html" target="_blank" rel="noopener">Забыл пароль от Windows — как восстановить доступ к своему ПК</a>
+      <a href="https://win-commands.ru/change-dns.html" target="_blank" rel="noopener">Как сменить DNS в Windows — Google, Cloudflare и Яндекс</a>
+      <a href="https://win-commands.ru/virus-scan.html" target="_blank" rel="noopener">Как проверить компьютер на вирусы — Защитник Windows и бесплатные сканеры</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  /* === v6.2: бургер + статьи === */
+  (function(){
+    window.toggleMenu = function(force){
+      var d = document.getElementById('menu-drawer');
+      var o = document.getElementById('menu-overlay');
+      var b = document.getElementById('burger-btn');
+      if (!d) return;
+      var open = (typeof force === 'boolean') ? force : !d.classList.contains('open');
+      d.classList.toggle('open', open);
+      if (o) o.classList.toggle('open', open);
+      if (b) b.classList.toggle('open', open);
+    };
+    window.openArticlesModal = function(){
+      var m = document.getElementById('articles-modal');
+      if (m) m.classList.add('active');
+    };
+    window.closeArticlesModal = function(){ animateModalClose('articles-modal'); };
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') window.toggleMenu(false);
+    });
+  })();
+  </script>
+  </body>
 </html>
