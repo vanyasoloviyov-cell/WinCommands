@@ -1116,6 +1116,7 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
 .quiz-opt.ok{border-color:#10b981;background:rgba(16,185,129,.15)}
 .quiz-opt.bad{border-color:#ef4444;background:rgba(239,68,68,.15)}
 .quiz-opt:disabled{cursor:default;opacity:.85}
+html[data-theme="light"] .quiz-opt { border-color: rgba(15,23,42,.14); }
 .quiz-q{font-size:1.05rem;font-weight:600;word-break:break-word}
 .quiz-meta{display:flex;justify-content:space-between;color:var(--text-muted);font-size:.85rem;margin-bottom:.8rem}
 .quiz-best{color:var(--accent-color);font-weight:600}
@@ -2628,7 +2629,7 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
           <div class="command-card"><div class="command-info"><h3>Следующий виртуальный стол</h3><p>Переход между Space-столами</p></div><code class="command-code hotkey-badge">ctrl+←/→</code></div>
           <div class="command-card"><div class="command-info"><h3>Launchpad</h3><p>Сетка всех приложений</p></div><code class="command-code hotkey-badge">f4</code></div></div></section></div>
   </main>
-  <footer id="site-footer">WinCommands <span class="footer-ver">v6.2</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a><a href="#" class="footer-more" onclick="event.preventDefault(); openArticlesModal()">Остальное — в справочнике статей →</a></div></footer>
+  <footer id="site-footer">WinCommands <span class="footer-ver">v6.2.1</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a><a href="#" class="footer-more" onclick="event.preventDefault(); openArticlesModal()">Остальное — в справочнике статей →</a></div></footer>
 
   <div id="toast">Скопировано в буфер обмена!</div>
 
@@ -3540,7 +3541,7 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
   renderStats();
 
   /* ---- Тренажёр ---- */
-  var quiz = { mode: null, pool: [], order: [], idx: 0, score: 0, locked: false };
+  var quiz = { mode: null, pool: [], order: [], idx: 0, score: 0, locked: false, timer: null };
   function shuffle(a){
     for (var i = a.length - 1; i > 0; i--){
       var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x;
@@ -3554,7 +3555,7 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
       if (mode === 'hk'){
         if (info.c && info.t && card.querySelector('.hotkey-badge')) opts.push({ q: info.t, a: norm(info.c) });
       } else {
-        if (info.c && info.d) opts.push({ q: info.d, a: norm(info.c) });
+        if (info.c && info.d && !card.querySelector('.hotkey-badge')) opts.push({ q: info.d, a: norm(info.c) });
       }
     });
     return opts;
@@ -3565,6 +3566,7 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
     el('quiz-best-line').textContent = best !== null ? 'Твой рекорд: ' + best + '/10' + (games ? ' · сыграно раундов: ' + games : '') : 'Раундов пока не было — время поставить рекорд!';
   }
   window.showQuizStart = function(){
+    if (quiz.timer) { clearTimeout(quiz.timer); quiz.timer = null; }
     bestLine();
     el('quiz-start').style.display = '';
     el('quiz-game').style.display = 'none';
@@ -3573,6 +3575,7 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
   window.startQuiz = function(mode){
     var pool = poolBuild(mode);
     if (pool.length < 4){ showToast('Недостаточно карточек для тренажёра'); return; }
+    if (quiz.timer) { clearTimeout(quiz.timer); quiz.timer = null; }
     quiz.mode = mode; quiz.pool = pool; quiz.score = 0; quiz.locked = false;
     var idxs = shuffle(pool.map(function(_, i){ return i; })).slice(0, Math.min(10, pool.length));
     quiz.order = idxs; quiz.idx = 0;
@@ -3587,8 +3590,12 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
     el('quiz-progress').textContent = 'Вопрос ' + (quiz.idx + 1) + '/' + quizTotal();
     el('quiz-score').textContent = 'Счёт: ' + quiz.score;
     el('quiz-q').textContent = (quiz.mode === 'hk' ? 'Горячая клавиша для: «' : 'Что выполняет команда: «') + item.q + '»?';
-    var others = quiz.pool.filter(function(x, i){
-      return quiz.order.indexOf(i) < 0 && norm(x.a) !== item.a;
+    var seen = {}, others = [];
+    quiz.pool.forEach(function(x, i){
+      if (quiz.order.indexOf(i) >= 0) return;
+      var na = norm(x.a);
+      if (na === norm(item.a) || seen[na]) return;
+      seen[na] = 1; others.push(x);
     });
     others = shuffle(others).slice(0, 3);
     var opts = shuffle([item].concat(others).map(function(x){ return x.a; }));
@@ -3609,7 +3616,9 @@ html[data-theme="light"] .sub-btn.active { color: #ffffff; }
       if (b.getAttribute('data-a') === quiz.pool[quiz.order[quiz.idx]].a) b.classList.add('ok');
       else if (b === btn) b.classList.add('bad');
     });
-    setTimeout(function(){
+    if (quiz.timer) clearTimeout(quiz.timer);
+    quiz.timer = setTimeout(function(){
+      quiz.timer = null;
       quiz.idx++;
       if (quiz.idx >= quizTotal()) finishQuiz(); else renderQ();
     }, correct ? 450 : 900);
