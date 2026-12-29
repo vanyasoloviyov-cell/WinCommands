@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Как узнать MAC-адрес на Windows, Linux и Mac — все способы | WinCommands</title>
+  <meta name="description" content="Узнать MAC-адрес компьютера или ноутбука: getmac, ipconfig /all, ip link и networksetup — готовые команды с копированием для Windows, Linux и macOS.">
+  <link rel="canonical" href="https://win-commands.ru/mac-address.html">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Как узнать MAC-адрес на Windows, Linux и Mac — все способы | WinCommands">
+  <meta property="og:description" content="Узнать MAC-адрес компьютера или ноутбука: getmac, ipconfig /all, ip link и networksetup — готовые команды с копированием для Windows, Linux и macOS.">
+  <meta property="og:url" content="https://win-commands.ru/mac-address.html">
+  <meta property="og:image" content="https://win-commands.ru/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Как узнать MAC-адрес на Windows, Linux и Mac — все способы | WinCommands">
+  <meta name="twitter:description" content="Узнать MAC-адрес компьютера или ноутбука: getmac, ipconfig /all, ip link и networksetup — готовые команды с копированием для Windows, Linux и macOS.">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Как узнать MAC-адрес на Windows, Linux и Mac — все способы",
+  "description": "Узнать MAC-адрес компьютера или ноутбука: getmac, ipconfig /all, ip link и networksetup — готовые команды с копированием для Windows, Linux и macOS.",
+  "datePublished": "2026-12-29",
+  "author": {
+    "@type": "Organization",
+    "name": "WinCommands"
+  },
+  "mainEntityOfPage": "https://win-commands.ru/mac-address.html"
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Почему адресов у компьютера несколько?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "У каждого сетевого интерфейса свой MAC: у Wi-Fi-адаптера, у проводной карты, у Bluetooth. Беспроводной и «физический» адрес — это не разные вещи, а адреса разных адаптеров."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Видит ли сайты мой MAC-адрес?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Нет. Наружу выходит только IP-адрес. MAC-адрес существует лишь внутри локальной сети и до роутера провайдера не доходит."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Можно ли сменить MAC-адрес?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Технически да — «подмена MAC» есть и в Windows, и в Linux. Но это не защита и не способ обойти блокировки роутера: если ты не понимаешь, зачем это делаешь, лучше не трогать."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "MAC-адрес и IP — в чём разница?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "MAC — «паспорт» сетевой карты, он жёстко зашит в железо и работает только внутри локальной сети. IP — адрес устройства в сети, его выдаёт роутер, и он может меняться."
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --code-bg: #090d16;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 72px; }
+    header.top {
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { color: var(--text-main); font-weight: 700; text-decoration: none; font-size: 1.05rem; }
+    .brand span { color: var(--accent-color); }
+    .top-link {
+      color: var(--accent-color); text-decoration: none; font-weight: 600;
+      border: 1px solid var(--accent-color); border-radius: 8px;
+      padding: 7px 14px; font-size: 0.9rem; white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .top-link:hover { background: var(--accent-color); color: #0f172a; }
+    h1 { font-size: 1.75rem; line-height: 1.3; margin: 28px 0 10px; }
+    h1 .hl { color: var(--accent-color); }
+    .lead { color: var(--text-muted); font-size: 1.02rem; margin-bottom: 8px; }
+    .meta-line { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 26px; }
+    h2 { font-size: 1.3rem; margin: 2.1rem 0 0.7rem; color: var(--text-main); }
+    h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; color: var(--text-main); }
+    p { margin-bottom: 0.8rem; color: #cbd5e1; }
+    ul, ol { margin: 0 0 0.9rem 1.3rem; color: #cbd5e1; }
+    li { margin-bottom: 0.35rem; }
+    .cmd-block {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+    }
+    .cmd-block .cap { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .cmd-block code {
+      display: block; background: var(--code-bg); color: var(--accent-color);
+      padding: 0.7rem 0.85rem; border-radius: 8px; overflow-x: auto;
+      font-family: Consolas, 'Courier New', monospace; font-size: 0.92rem;
+      word-break: break-all; cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .cmd-block code:hover { background: #101828; }
+    .cmd-block .copied { display: none; color: #10b981; font-size: 0.8rem; margin-top: 6px; font-weight: 600; }
+    .hk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin: 1rem 0 1.4rem; }
+    .hk-item {
+      background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px; padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .hk-item .k {
+      background: var(--code-bg); color: var(--accent-color); border-radius: 8px;
+      padding: 6px 10px; font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.88rem; white-space: nowrap; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hk-item .d { color: #cbd5e1; font-size: 0.9rem; text-align: right; }
+    .tip {
+      background: rgba(56, 189, 248, 0.07);
+      border-left: 3px solid var(--accent-color);
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .tip b { color: var(--text-main); }
+    .warn {
+      background: rgba(251, 191, 36, 0.07);
+      border-left: 3px solid #fbbf24;
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .warn b { color: var(--text-main); }
+    .cta {
+      margin: 2.4rem 0; padding: 1.2rem 1.3rem;
+      background: var(--card-bg); border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 12px; text-align: center;
+    }
+    .cta p { margin-bottom: 1rem; color: var(--text-muted); }
+    .cta a {
+      display: inline-block; background: var(--accent-color); color: #0f172a;
+      font-weight: 700; text-decoration: none; border-radius: 9px;
+      padding: 11px 26px; transition: background 0.15s ease;
+    }
+    .cta a:hover { background: var(--accent-hover); color: #fff; }
+    .related { margin: 2rem 0 0; }
+    .related h2 { margin-bottom: 0.9rem; }
+    .related a {
+      display: block; background: var(--card-bg); color: var(--text-main);
+      text-decoration: none; border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px; padding: 0.85rem 1.1rem; margin-bottom: 8px;
+      font-size: 0.95rem; transition: border-color 0.15s ease;
+    }
+    .related a:hover { border-color: var(--accent-color); }
+    .related a span { color: var(--text-muted); }
+    footer.site {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin-top: 3rem; padding: 1.6rem 16px 2.2rem;
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      letter-spacing: 0.02em;
+    }
+    footer.site a { color: var(--accent-color); text-decoration: none; }
+    @media (max-width: 650px) {
+      h1 { font-size: 1.45rem; }
+      h2 { font-size: 1.15rem; }
+      .hk-item { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .hk-item .d { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="https://win-commands.ru/">Win<span>Commands</span></a>
+    <a class="top-link" href="https://win-commands.ru/">Все команды</a>
+  </header>
+  <div class="wrap">
+        <h1>Как узнать MAC-адрес на Windows, <span class="hl">Linux и Mac</span></h1>
+    <p class="lead">MAC-адрес — «паспорт» сетевого адаптера: он нужен для DHCP-резерва и фильтрации устройств в роутере. Готовые команды для Windows, Linux и macOS — скопируй и выполни.</p>
+    <p class="meta-line">Обновлено 29.12.2026 · справочник win-commands.ru</p>
+
+    <h2>Что такое MAC-адрес и зачем он нужен</h2>
+    <p>MAC-адрес — уникальный идентификатор сетевой карты из 12 символов, например <b>A4:B1:C1:2D:33:F1</b>. В роутере по нему устройству закрепляют постоянный IP (DHCP-резерв) или блокируют чужие устройства. У компьютера адресов несколько: отдельный у Wi-Fi-адаптера и отдельный у проводной карты.</p>
+
+    <h2>Способ 1. Windows — командная строка</h2>
+    <div class="cmd-block">
+      <div class="cap">Все MAC-адреса адаптеров с описаниями</div>
+      <code onclick="copyCmd(this)">getmac /v /fo list</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cap">Полная информация о подключениях (строка «Физический адрес»)</div>
+      <code onclick="copyCmd(this)">ipconfig /all</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cap">MAC-адреса других устройств в локальной сети</div>
+      <code onclick="copyCmd(this)">arp -a</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <p>В выводе <b>ipconfig /all</b> ищи строку «Физический адрес» у нужного адаптера: Wi-Fi — это адрес беспроводного модуля, «Ethernet» — проводной карты.</p>
+
+    <h2>Способ 2. Windows — PowerShell</h2>
+    <div class="cmd-block">
+      <div class="cap">Аккуратная таблица адаптеров и их MAC-адресов</div>
+      <code onclick="copyCmd(this)">Get-NetAdapter | Format-Table Name,MacAddress,Status</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+
+    <h2>Способ 3. Linux</h2>
+    <div class="cmd-block">
+      <div class="cap">Все интерфейсы (строка «ether» — это MAC-адрес)</div>
+      <code onclick="copyCmd(this)">ip link show</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cap">Список устройств сети с драйверами</div>
+      <code onclick="copyCmd(this)">nmcli device</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+
+    <h2>Способ 4. macOS</h2>
+    <div class="cmd-block">
+      <div class="cap">MAC-адрес Wi-Fi-адаптера</div>
+      <code onclick="copyCmd(this)">networksetup -getmacaddress Wi-Fi</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cap">MAC-адрес основного интерфейса en0</div>
+      <code onclick="copyCmd(this)">ifconfig en0 | grep ether</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+
+    <div class="tip"><b>Уточнение:</b> роутеру нужен MAC именно того адаптера, которым устройство подключается к сети. Ноутбук по кабелю и по Wi-Fi имеет два разных MAC-адреса.</div>
+
+    <h2>Что можно сделать с MAC-адресом</h2>
+    <p>В настройках роутера привяжи MAC к постоянному IP — тогда адрес компьютера не будет меняться после перезагрузки роутера. Полезно для NAS, камер и игрового ПК. Фильтрацию MAC-адресов держи как дополнительный слой, а не как защиту: MAC-адрес подменяется любой программой за минуту.</p>
+
+    <h2>Частые вопросы</h2>
+    <h3>Почему адресов у компьютера несколько?</h3>
+    <p>У каждого сетевого интерфейса свой MAC: у Wi-Fi-адаптера, у проводной карты, у Bluetooth. Беспроводной и «физический» адрес — это не разные вещи, а адреса разных адаптеров.</p>
+    <h3>Видит ли сайты мой MAC-адрес?</h3>
+    <p>Нет. Наружу выходит только IP-адрес. MAC-адрес существует лишь внутри локальной сети и до роутера провайдера не доходит.</p>
+    <h3>Можно ли сменить MAC-адрес?</h3>
+    <p>Технически да — «подмена MAC» есть и в Windows, и в Linux. Но это не защита и не способ обойти блокировки роутера: если ты не понимаешь, зачем это делаешь, лучше не трогать.</p>
+    <h3>MAC-адрес и IP — в чём разница?</h3>
+    <p>MAC — «паспорт» сетевой карты, он жёстко зашит в железо и работает только внутри локальной сети. IP — адрес устройства в сети, его выдаёт роутер, и он может меняться.</p>
+
+    <div class="related">
+      <h2>Читайте также</h2>
+      <a href="https://win-commands.ru/find-ip.html">Как узнать IP-адрес компьютера и сети <span>→</span></a>
+      <a href="https://win-commands.ru/internet-fix.html">Пропал интернет на Windows — как починить за 5 минут <span>→</span></a>
+      <a href="https://win-commands.ru/change-dns.html">Как сменить DNS в Windows — Google, Cloudflare, Яндекс <span>→</span></a>
+    </div>
+    <div class="cta">
+      <p>Больше команд для CMD, PowerShell, Linux и macOS — в справочнике WinCommands.</p>
+      <a href="https://win-commands.ru/">Открыть справочник команд →</a>
+    </div>
+    
+  </div>
+  <footer class="site">
+    WinCommands <span>v1</span> &middot; &copy; 2026 <a href="https://win-commands.ru/">win-commands.ru</a>
+  </footer>
+  <script>
+    function copyCmd(el) {
+      var t = el.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = t; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      var note = el.parentElement.querySelector('.copied');
+      if (note) { note.style.display = 'block'; setTimeout(function(){ note.style.display = 'none'; }, 1600); }
+    }
+  </script>
+</body>
+</html>

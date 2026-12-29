@@ -1164,13 +1164,32 @@ html[data-theme="light"] .quiz-opt { border-color: rgba(15,23,42,.14); }
     .footer-more { color: var(--accent-color) !important; font-weight: 600; }
     .footer-more:hover { text-decoration: underline; }
 
-    /* === v6.3.1: капча и лимит сообщений === */
+    /* === v6.4.0: капча и лимит сообщений === */
     .suggest-captcha { display: flex; align-items: center; gap: .6rem; margin-top: .9rem; flex-wrap: wrap; }
     .suggest-captcha-q { color: var(--text-main); font-size: .9rem; }
     .suggest-captcha-q b { color: var(--accent-color); }
     .suggest-captcha .chat-input { width: 90px; flex: none; }
     .suggest-limit { margin-top: .8rem; padding: .7rem .9rem; border-radius: 10px; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.4); color: var(--text-main); font-size: .9rem; }
-</style>
+
+    /* === v6.4: share-ссылки, счётчик копий, недавние, подсказка поиска === */
+    .share-btn{position:absolute;top:6px;right:34px;z-index:3;background:none;border:none;color:var(--text-muted);font-size:1rem;cursor:pointer;padding:2px 4px;line-height:1;opacity:.55;transition:opacity .15s ease,transform .15s ease}
+    .share-btn:hover{opacity:1;transform:scale(1.12)}
+    .copy-badge{display:inline-block;margin-top:.35rem;font-size:.72rem;line-height:1;padding:3px 7px;border-radius:999px;background:rgba(59,130,246,.18);color:#93c5fd;border:1px solid rgba(147,197,253,.35);font-weight:700}
+    html[data-theme="light"] .copy-badge{background:rgba(37,99,235,.1);color:#1d4ed8;border-color:rgba(29,78,216,.3)}
+    .recent-list{display:flex;flex-direction:column;gap:.5rem;max-height:60vh;overflow-y:auto;padding-right:2px}
+    .recent-item{display:flex;gap:.6rem;align-items:center;justify-content:space-between;background:rgba(30,41,59,.45);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:.55rem .7rem}
+    html[data-theme="light"] .recent-item{background:rgba(241,245,249,.8);border-color:rgba(15,23,42,.08)}
+    .recent-main{min-width:0;flex:1}
+    .recent-title{font-size:.86rem;font-weight:600;margin-bottom:.3rem;word-break:break-word}
+    .recent-os{color:var(--text-muted);font-weight:500}
+    .recent-code{display:block;background:var(--code-bg);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:.3rem .55rem;font-family:Consolas,'Courier New',monospace;font-size:.88rem;word-break:break-all;max-width:100%}
+    .recent-copy{background:none;border:none;cursor:pointer;font-size:1.05rem;padding:4px 6px;opacity:.75;flex-shrink:0}
+    .recent-copy:hover{opacity:1}
+    .recent-empty{text-align:center;color:var(--text-muted);padding:1rem 0}
+    .cross-os-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+    .cross-os-btn{background:var(--accent-color);color:#fff;border:none;border-radius:8px;padding:.45rem .9rem;font-weight:600;cursor:pointer;font-size:.9rem;-webkit-tap-highlight-color:transparent;outline:none}
+    .cross-os-btn:hover{filter:brightness(1.1)}
+    </style>
 </head>
 <body>
 
@@ -2658,7 +2677,7 @@ html[data-theme="light"] .quiz-opt { border-color: rgba(15,23,42,.14); }
           <div class="command-card"><div class="command-info"><h3>Следующий виртуальный стол</h3><p>Переход между Space-столами</p></div><code class="command-code hotkey-badge">ctrl+←/→</code></div>
           <div class="command-card"><div class="command-info"><h3>Launchpad</h3><p>Сетка всех приложений</p></div><code class="command-code hotkey-badge">f4</code></div></div></section></div>
   </main>
-  <footer id="site-footer">WinCommands <span class="footer-ver">v6.3.1</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a><a href="#" class="footer-more" onclick="event.preventDefault(); openArticlesModal()">Остальное — в справочнике статей →</a></div></footer>
+  <footer id="site-footer">WinCommands <span class="footer-ver">v6.4.0</span> &middot; &copy; 2026 Hein<div class="footer-links"><span class="footer-heading">Статьи справочника:</span><a href="https://win-commands.ru/wifi-password.html">Пароль Wi-Fi</a><a href="https://win-commands.ru/clean-c-drive.html">Очистить диск C</a><a href="https://win-commands.ru/internet-fix.html">Пропал интернет</a><a href="https://win-commands.ru/speed-up-pc.html">Ускорить ПК</a><a href="https://win-commands.ru/hotkeys.html">Горячие клавиши</a><a href="https://win-commands.ru/screenshots.html">Скриншоты</a><a href="https://win-commands.ru/saved-passwords.html">Пароли браузера</a><a href="https://win-commands.ru/task-manager.html">Диспетчер задач</a><a href="https://win-commands.ru/pc-info.html">Характеристики ПК</a><a href="https://win-commands.ru/find-ip.html">IP-адрес</a><a href="https://win-commands.ru/clear-cache.html">Кэш браузера</a><a href="https://win-commands.ru/uninstall.html">Удалить программу</a><a href="https://win-commands.ru/windows-updates.html">Обновления Windows</a><a href="#" class="footer-more" onclick="event.preventDefault(); openArticlesModal()">Остальное — в справочнике статей →</a></div></footer>
 
   <div id="toast">Скопировано в буфер обмена!</div>
 
@@ -3083,11 +3102,33 @@ html[data-theme="light"] .quiz-opt { border-color: rgba(15,23,42,.14); }
             <p style="color: var(--text-muted);">Возможно, вы искали: <span class="suggestion-link" onclick="applySuggestion('${suggestedTitle}')">${suggestedTitle}</span>?</p>
           `;
         } else {
+          var otherHits = [], seenTitles = {};
+          document.querySelectorAll('.os-section').forEach(function(sec){
+            if (sec.id === currentTabId) return;
+            sec.querySelectorAll('.command-card').forEach(function(card){
+              var t = card.querySelector('h3') ? card.querySelector('h3').innerText : '';
+              var d = card.querySelector('p') ? card.querySelector('p').innerText : '';
+              var c = card.querySelector('.command-code') ? card.querySelector('.command-code').innerText : '';
+              var hay = (t + ' ' + d + ' ' + c).toLowerCase();
+              if (hay.indexOf(query.toLowerCase()) !== -1 && !seenTitles[t]) { seenTitles[t] = 1; otherHits.push({ t: t, osId: sec.id }); }
+            });
+          });
+          if (otherHits.length) {
+            var osRus = { 'os-windows': 'Windows', 'os-linux': 'Linux', 'os-macos': 'macOS' };
+            var btnHtml = otherHits.slice(0, 3).map(function(f) {
+              return '<button class="cross-os-btn" type="button" onclick="goToOsForQuery(\'' + f.osId + '\')">В ' + osRus[f.osId] + '</button>';
+            }).join(' ');
+            feedbackBlock.innerHTML = `
+              <p style="font-size: 1.1rem; margin-bottom: 0.4rem;">Здесь нет, но есть в другой системе:</p>
+              <div class="cross-os-row">` + btnHtml + `</div>
+            `;
+          } else {
           feedbackBlock.innerHTML = `
             <p style="font-size: 1.1rem; margin-bottom: 0.4rem;">Команда не найдена 🙁</p>
             <p style="color: var(--text-muted);">Запрос уже передан администратору. Скоро добавим!</p>
           `;
-          if (query !== lastSentQuery && query.length >= 3) {
+          }
+          if (query !== lastSentQuery && query.length >= 3 && otherHits.length === 0) {
             sendEmailAlert('WinCommands: пользователь не нашёл команду в поиске', `Пользователь искал и не нашёл:\n"${query}"\nОС: ${currentOS}`).then(ok => { if (!ok) sendTelegramAlert(`Пользователь искал и не нашёл: "${query}"`); });
             lastSentQuery = query;
           }
@@ -3770,9 +3811,20 @@ html[data-theme="light"] .quiz-opt { border-color: rgba(15,23,42,.14); }
     <button class="menu-item" onclick="toggleMenu(false); openOsSelectModal()"><span class="mi-ic">💻</span>Выбор ОС <span class="mi-os" id="current-os-badge">ОС: Windows</span></button>
     <button class="menu-item" onclick="toggleMenu(false); openInstructions()"><span class="mi-ic">📖</span>Инструкция</button>
     <button class="menu-item" onclick="toggleMenu(false); openFavsModal()"><span class="mi-ic">★</span>Избранное <span id="fav-count-hdr"></span></button>
+    <button class="menu-item" onclick="toggleMenu(false); openRecentModal()"><span class="mi-ic">⏱</span>Недавние</button>
     <button class="menu-item" onclick="toggleMenu(false); openArticlesModal()"><span class="mi-ic">📚</span>Статьи</button>
     <button class="menu-item" onclick="toggleMenu(false); openAboutModal()"><span class="mi-ic">ℹ️</span>О нас</button>
   </aside>
+
+  <!-- === v6.4: МОДАЛКА «НЕДАВНИЕ» === -->
+  <div id="recent-modal" class="modal-overlay" onclick="if(event.target===this) animateModalClose('recent-modal')">
+    <div class="modal-box recent-box">
+      <button class="modal-close" onclick="animateModalClose('recent-modal')">✕</button>
+      <h2 style="text-align:center;margin-bottom:.4rem;color:var(--accent-color);">⏱ Недавние копии</h2>
+      <p style="text-align:center;color:var(--text-muted);font-size:.9rem;margin-bottom:1rem;">Последние команды, которые ты копировал. Хранится только в твоём браузере.</p>
+      <div id="recent-list" class="recent-list"></div>
+    </div>
+  </div>
 
   <!-- === v6.2: МОДАЛКА «СТАТЬИ» === -->
   <div id="articles-modal" class="modal-overlay" onclick="if(event.target===this) animateModalClose('articles-modal')">
@@ -3825,5 +3877,188 @@ html[data-theme="light"] .quiz-opt { border-color: rgba(15,23,42,.14); }
     });
   })();
   </script>
-  </body>
+  <script id="v64-js">
+  /* === v6.4: Недавние копии, Share-ссылки, счётчики копий, подсказка других ОС === */
+  (function(){
+    function L(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } }
+    function S(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+    function E(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function N(t){ return String(t || '').replace(/\s+/g, ' ').trim(); }
+
+    function toast(msg){ if (typeof window.showToast === 'function') { try { window.showToast(msg); } catch(e){} } }
+
+    function copyText(t){
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).catch(function(){ copyTextFallback(t); });
+      } else { copyTextFallback(t); }
+    }
+    function copyTextFallback(t){
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch(e){}
+      ta.remove();
+    }
+
+    /* ---- Ф1: Недавние копии ---- */
+    var RECENT_KEY = 'wc-recent';
+    function recent(){ var r = L(RECENT_KEY, []); return Array.isArray(r) ? r : []; }
+    function pushRecent(item){
+      var r = recent(), found = -1, i;
+      for (i = 0; i < r.length; i++) if (N(r[i].c) === N(item.c)) found = i;
+      if (found >= 0) r.splice(found, 1);
+      r.unshift(item);
+      if (r.length > 20) r = r.slice(0, 20);
+      S(RECENT_KEY, r);
+    }
+    function renderRecent(){
+      var box = document.getElementById('recent-list');
+      if (!box) return;
+      var r = recent();
+      if (!r.length) {
+        box.innerHTML = '<p class="recent-empty">Пока пусто. Копируй команды — они появятся здесь.</p>';
+        return;
+      }
+      var html = '';
+      r.forEach(function(x, idx){
+        html += '<div class="recent-item">'
+          + '<div class="recent-main"><div class="recent-title">' + E(x.t) + (x.os ? ' <span class="recent-os">· ' + E(x.os) + '</span>' : '') + '</div>'
+          + '<code class="recent-code">' + E(x.c) + '</code></div>'
+          + '<button class="recent-copy" type="button" data-ri="' + idx + '" aria-label="Скопировать">📋</button>'
+          + '</div>';
+      });
+      box.innerHTML = html;
+    }
+    document.addEventListener('click', function(e){
+      var btn = e.target && e.target.closest ? e.target.closest('.recent-copy') : null;
+      if (!btn) return;
+      e.stopPropagation(); e.preventDefault();
+      var r = recent(), idx = parseInt(btn.getAttribute('data-ri'), 10);
+      if (isNaN(idx) || !r[idx]) return;
+      copyText(r[idx].c);
+      try { registerCopy(r[idx].c, r[idx].t, r[idx].os); } catch(err){}
+      toast('Скопировано');
+    });
+    window.openRecentModal = function(){
+      renderRecent();
+      var m = document.getElementById('recent-modal');
+      if (m) m.classList.add('active');
+    };
+    window.closeRecentModal = function(){ if (typeof window.animateModalClose === 'function') window.animateModalClose('recent-modal'); };
+
+    /* ---- Ф3: счётчик копий карточки ---- */
+    function cardOsOf(card){
+      var sec = card && card.closest ? card.closest('.os-section') : null;
+      if (!sec) return '';
+      return sec.id === 'os-windows' ? 'Windows' : sec.id === 'os-linux' ? 'Linux' : sec.id === 'os-macos' ? 'macOS' : '';
+    }
+    function registerCopy(code, title, os){
+      var n = N(code);
+      if (!n) return;
+      var cnt = L('wc-copy-count', {});
+      cnt[n] = (cnt[n] || 0) + 1;
+      S('wc-copy-count', cnt);
+      pushRecent({ t: title || '', c: code, os: os || '', ts: Date.now() });
+    }
+    function badgeOf(card){
+      return card && card.querySelector ? card.querySelector('.copy-badge') : null;
+    }
+    function updateBadge(card){
+      if (!card) return;
+      var c = card.querySelector('.command-code');
+      if (!c) return;
+      var n = N(c.innerText);
+      var cnt = (L('wc-copy-count', {})[n] || 0);
+      var b = badgeOf(card);
+      if (!b) {
+        b = document.createElement('span');
+        b.className = 'copy-badge';
+        var info = card.querySelector('.command-info');
+        if (info) info.appendChild(b); else card.appendChild(b);
+      }
+      if (cnt > 0) { b.textContent = '×' + cnt; b.style.display = ''; }
+      else { b.style.display = 'none'; }
+    }
+    if (typeof window.copyCode === 'function') {
+      var prevCopy = window.copyCode;
+      window.copyCode = function(cardElement){
+        try {
+          var c = cardElement && cardElement.querySelector ? cardElement.querySelector('.command-code') : null;
+          if (c) {
+            var title = cardElement.querySelector('h3') ? cardElement.querySelector('h3').innerText : '';
+            registerCopy(c.innerText, title, cardOsOf(cardElement));
+            updateBadge(cardElement);
+          }
+        } catch(e){}
+        return prevCopy(cardElement);
+      };
+    }
+    /* начальные бейджи */
+    [].slice.call(document.querySelectorAll('.command-card')).forEach(function(card){
+      try { updateBadge(card); } catch(e){}
+    });
+
+    /* ---- Ф2: Share-ссылки ---- */
+    function addShareButtons(){
+      [].slice.call(document.querySelectorAll('.command-card')).forEach(function(card){
+        if (card.querySelector('.share-btn')) return;
+        var b = document.createElement('button');
+        b.className = 'share-btn';
+        b.type = 'button';
+        b.textContent = '\u2693\ufe0f';
+        b.setAttribute('title', 'Скопировать ссылку на эту команду');
+        b.setAttribute('aria-label', 'Скопировать ссылку на эту команду');
+        card.appendChild(b);
+      });
+    }
+    addShareButtons();
+    document.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('.share-btn') : null;
+      if (!b) return;
+      e.stopPropagation(); e.preventDefault();
+      var card = b.closest('.command-card');
+      if (!card) return;
+      var t = card.querySelector('h3') ? card.querySelector('h3').innerText : '';
+      if (!t) return;
+      copyText('https://win-commands.ru/#q=' + encodeURIComponent(t));
+      toast('Ссылка скопирована');
+    }, true);
+
+    /* ---- Ф4: переход в другую ОС по запросу ---- */
+    window.goToOsForQuery = function(osId){
+      var osName = osId === 'os-windows' ? 'windows' : osId === 'os-linux' ? 'linux' : 'macos';
+      var q = (document.getElementById('searchInput') || {}).value || '';
+      if (typeof window.selectOS === 'function') { try { window.selectOS(osName); } catch(e){} }
+      var input = document.getElementById('searchInput');
+      if (input) input.value = q;
+      if (typeof window.filterCommands === 'function') { try { window.filterCommands(); } catch(e){} }
+    };
+
+    /* ---- диплинк #q=... ---- */
+    function handleQHash(){
+      try {
+        var h = location.hash || '';
+        if (h.indexOf('#q=') !== 0) return;
+        var q = decodeURIComponent(h.slice(3));
+        if (!q) return;
+        var target = null;
+        [].slice.call(document.querySelectorAll('.command-card')).some(function(card){
+          var t = card.querySelector('h3') ? card.querySelector('h3').innerText : '';
+          if (N(t).toLowerCase() === N(q).toLowerCase()) { target = card; return true; }
+          return false;
+        });
+        if (!target) return;
+        var sec = target.closest ? target.closest('.os-section') : null;
+        var osName = sec && sec.id === 'os-windows' ? 'windows' : sec && sec.id === 'os-linux' ? 'linux' : 'macos';
+        if (typeof window.selectOS === 'function') { try { window.selectOS(osName); } catch(e){} }
+        var input = document.getElementById('searchInput');
+        if (input) input.value = q;
+        if (typeof window.filterCommands === 'function') { try { window.filterCommands(); } catch(e){} }
+        setTimeout(function(){ try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){} }, 350);
+      } catch(e){}
+    }
+    handleQHash();
+  })();
+  </script>
+    </body>
 </html>

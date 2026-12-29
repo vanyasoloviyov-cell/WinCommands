@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Как проверить диск на ошибки — chkdsk, sfc и DISM | WinCommands</title>
+  <meta name="description" content="Проверить диск и системные файлы на ошибки: chkdsk C: /f /r, sfc /scannow и DISM /RestoreHealth — пошагово, с готовыми командами для копирования.">
+  <link rel="canonical" href="https://win-commands.ru/check-disk.html">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Как проверить диск на ошибки — chkdsk, sfc и DISM | WinCommands">
+  <meta property="og:description" content="Проверить диск и системные файлы на ошибки: chkdsk C: /f /r, sfc /scannow и DISM /RestoreHealth — пошагово, с готовыми командами для копирования.">
+  <meta property="og:url" content="https://win-commands.ru/check-disk.html">
+  <meta property="og:image" content="https://win-commands.ru/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Как проверить диск на ошибки — chkdsk, sfc и DISM | WinCommands">
+  <meta name="twitter:description" content="Проверить диск и системные файлы на ошибки: chkdsk C: /f /r, sfc /scannow и DISM /RestoreHealth — пошагово, с готовыми командами для копирования.">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Как проверить диск на ошибки — chkdsk, sfc и DISM",
+  "description": "Проверить диск и системные файлы на ошибки: chkdsk C: /f /r, sfc /scannow и DISM /RestoreHealth — пошагово, с готовыми командами для копирования.",
+  "datePublished": "2026-12-29",
+  "author": {
+    "@type": "Organization",
+    "name": "WinCommands"
+  },
+  "mainEntityOfPage": "https://win-commands.ru/check-disk.html"
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "chkdsk с ключом /r идёт часами — это нормально?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да. /r перебирает каждый сектор на диске, на больших дисках это может занять несколько часов. Не прерывай процесс и не выключай компьютер."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "sfc написал «не может исправить некоторые файлы»",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Запусти DISM /Online /Cleanup-Image /RestoreHealth, дождись конца, перезагрузись и снова sfc /scannow. В большинстве случаев после этого система сдаётся и чинится."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "chkdsk запускается при каждой загрузке — как убрать?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Если проверка завершилась успешно, она не должна повторяться. Если Windows проверяет диск при каждом включении — это сигнал: файловая система или сам диск «болеет». Сначала chkdsk C: /f /r, а если не помогло — копируй данные и проверяй SMART."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Нужно ли проверять SSD?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да, но смысл другой: у SSD следи за SMART-статусом (командой выше) и свободным местом, а chkdsk полезен при сбоях файловой системы — после аварийного выключения или синих экранов."
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --code-bg: #090d16;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 72px; }
+    header.top {
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { color: var(--text-main); font-weight: 700; text-decoration: none; font-size: 1.05rem; }
+    .brand span { color: var(--accent-color); }
+    .top-link {
+      color: var(--accent-color); text-decoration: none; font-weight: 600;
+      border: 1px solid var(--accent-color); border-radius: 8px;
+      padding: 7px 14px; font-size: 0.9rem; white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .top-link:hover { background: var(--accent-color); color: #0f172a; }
+    h1 { font-size: 1.75rem; line-height: 1.3; margin: 28px 0 10px; }
+    h1 .hl { color: var(--accent-color); }
+    .lead { color: var(--text-muted); font-size: 1.02rem; margin-bottom: 8px; }
+    .meta-line { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 26px; }
+    h2 { font-size: 1.3rem; margin: 2.1rem 0 0.7rem; color: var(--text-main); }
+    h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; color: var(--text-main); }
+    p { margin-bottom: 0.8rem; color: #cbd5e1; }
+    ul, ol { margin: 0 0 0.9rem 1.3rem; color: #cbd5e1; }
+    li { margin-bottom: 0.35rem; }
+    .cmd-block {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+    }
+    .cmd-block .cap { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .cmd-block code {
+      display: block; background: var(--code-bg); color: var(--accent-color);
+      padding: 0.7rem 0.85rem; border-radius: 8px; overflow-x: auto;
+      font-family: Consolas, 'Courier New', monospace; font-size: 0.92rem;
+      word-break: break-all; cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .cmd-block code:hover { background: #101828; }
+    .cmd-block .copied { display: none; color: #10b981; font-size: 0.8rem; margin-top: 6px; font-weight: 600; }
+    .hk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin: 1rem 0 1.4rem; }
+    .hk-item {
+      background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px; padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .hk-item .k {
+      background: var(--code-bg); color: var(--accent-color); border-radius: 8px;
+      padding: 6px 10px; font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.88rem; white-space: nowrap; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hk-item .d { color: #cbd5e1; font-size: 0.9rem; text-align: right; }
+    .tip {
+      background: rgba(56, 189, 248, 0.07);
+      border-left: 3px solid var(--accent-color);
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .tip b { color: var(--text-main); }
+    .warn {
+      background: rgba(251, 191, 36, 0.07);
+      border-left: 3px solid #fbbf24;
+      border-radius: 8px; padding: 0.8rem 1rem; margin: 1rem 0;
+      font-size: 0.95rem; color: #cbd5e1;
+    }
+    .warn b { color: var(--text-main); }
+    .cta {
+      margin: 2.4rem 0; padding: 1.2rem 1.3rem;
+      background: var(--card-bg); border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 12px; text-align: center;
+    }
+    .cta p { margin-bottom: 1rem; color: var(--text-muted); }
+    .cta a {
+      display: inline-block; background: var(--accent-color); color: #0f172a;
+      font-weight: 700; text-decoration: none; border-radius: 9px;
+      padding: 11px 26px; transition: background 0.15s ease;
+    }
+    .cta a:hover { background: var(--accent-hover); color: #fff; }
+    .related { margin: 2rem 0 0; }
+    .related h2 { margin-bottom: 0.9rem; }
+    .related a {
+      display: block; background: var(--card-bg); color: var(--text-main);
+      text-decoration: none; border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px; padding: 0.85rem 1.1rem; margin-bottom: 8px;
+      font-size: 0.95rem; transition: border-color 0.15s ease;
+    }
+    .related a:hover { border-color: var(--accent-color); }
+    .related a span { color: var(--text-muted); }
+    footer.site {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin-top: 3rem; padding: 1.6rem 16px 2.2rem;
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      letter-spacing: 0.02em;
+    }
+    footer.site a { color: var(--accent-color); text-decoration: none; }
+    @media (max-width: 650px) {
+      h1 { font-size: 1.45rem; }
+      h2 { font-size: 1.15rem; }
+      .hk-item { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .hk-item .d { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="https://win-commands.ru/">Win<span>Commands</span></a>
+    <a class="top-link" href="https://win-commands.ru/">Все команды</a>
+  </header>
+  <div class="wrap">
+        <h1>Как проверить диск на ошибки — <span class="hl">chkdsk, sfc и DISM</span></h1>
+    <p class="lead">Тормоза, синие экраны, «файл повреждён»? Начни с проверки диска и системных файлов: три команды решают большинство таких проблем без переустановки Windows.</p>
+    <p class="meta-line">Обновлено 29.12.2026 · справочник win-commands.ru</p>
+
+    <h2>Когда нужна проверка диска</h2>
+    <p>Компьютер стал тормозить без причины, программы вылетают, файлы «теряются» или не открываются — это признаки ошибок файловой системы или сбойных секторов. Проверку стоит сделать и после внезапного отключения света.</p>
+
+    <h2>Шаг 1. Проверка файловой системы — chkdsk</h2>
+    <div class="cmd-block">
+      <div class="cap">Найти и исправить ошибки файловой системы (CMD от администратора)</div>
+      <code onclick="copyCmd(this)">chkdsk C: /f</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cap">Глубокая проверка с поиском сбойных секторов</div>
+      <code onclick="copyCmd(this)">chkdsk C: /f /r</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <p>Windows скажет, что том занят, и предложит выполнить проверку при следующей перезагрузке — ответь <b>Y</b> и перезагрузись. Проверка начнётся до загрузки системы.</p>
+    <div class="cmd-block">
+      <div class="cap">То же из PowerShell</div>
+      <code onclick="copyCmd(this)">Repair-Volume -DriveLetter C -Scan</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+
+    <h2>Шаг 2. Проверка системных файлов — sfc</h2>
+    <div class="cmd-block">
+      <div class="cap">Сканировать и восстановить системные файлы</div>
+      <code onclick="copyCmd(this)">sfc /scannow</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <p>Запускай в CMD от администратора. Если в конце написано «обнаружены повреждённые файлы и успешно восстановлены» — перезагрузись и проверь, исчезла ли проблема.</p>
+
+    <h2>Шаг 3. Если sfc не помог — DISM</h2>
+    <div class="cmd-block">
+      <div class="cap">Восстановить хранилище компонентов Windows</div>
+      <code onclick="copyCmd(this)">DISM /Online /Cleanup-Image /RestoreHealth</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cap">Повторить проверку после DISM</div>
+      <code onclick="copyCmd(this)">sfc /scannow</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <p>DISM чинит то, из чего sfc берёт «запасные части». Порядок: сначала DISM, потом снова sfc. Нужен интернет — DISM подтягивает файлы с серверов Microsoft.</p>
+
+    <h2>Шаг 4. Состояние самого диска (SMART)</h2>
+    <div class="cmd-block">
+      <div class="cap">Здоровье физических дисков в PowerShell</div>
+      <code onclick="copyCmd(this)">Get-PhysicalDisk | Format-Table FriendlyName,HealthStatus,MediaType</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cap">То же в CMD</div>
+      <code onclick="copyCmd(this)">wmic diskdrive get model,status</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="tip"><b>Важно:</b> если HealthStatus — «Warning» или «Unhealthy», не откладывай: скопируй важные файлы на другой носитель, пока диск окончательно не сдался.</div>
+
+    <h2>Проверка диска в Linux и macOS</h2>
+    <div class="cmd-block">
+      <div class="cap">Linux: проверить все файловые системы (разделы должны быть отмонтированы)</div>
+      <code onclick="copyCmd(this)">sudo fsck -A</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cap">Linux: SMART-данные диска (нужен пакет smartmontools)</div>
+      <code onclick="copyCmd(this)">sudo smartctl -a /dev/sda</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cap">macOS: проверить системный том</div>
+      <code onclick="copyCmd(this)">diskutil verifyVolume /</code>
+      <div class="copied">Скопировано!</div>
+    </div>
+    <p>В macOS ошибки чинит «Первая помощь» в Дисковой утилите — она запускается из папки «Утилиты» и делает то же самое в пару кликов.</p>
+
+    <h2>Частые вопросы</h2>
+    <h3>chkdsk с ключом /r идёт часами — это нормально?</h3>
+    <p>Да. /r перебирает каждый сектор на диске, на больших дисках это может занять несколько часов. Не прерывай процесс и не выключай компьютер.</p>
+    <h3>sfc написал «не может исправить некоторые файлы»</h3>
+    <p>Запусти DISM /Online /Cleanup-Image /RestoreHealth, дождись конца, перезагрузись и снова sfc /scannow. В большинстве случаев после этого система сдаётся и чинится.</p>
+    <h3>chkdsk запускается при каждой загрузке — как убрать?</h3>
+    <p>Если проверка завершилась успешно, она не должна повторяться. Если Windows проверяет диск при каждом включении — это сигнал: файловая система или сам диск «болеет». Сначала chkdsk C: /f /r, а если не помогло — копируй данные и проверяй SMART.</p>
+    <h3>Нужно ли проверять SSD?</h3>
+    <p>Да, но смысл другой: у SSD следи за SMART-статусом (командой выше) и свободным местом, а chkdsk полезен при сбоях файловой системы — после аварийного выключения или синих экранов.</p>
+
+    <div class="related">
+      <h2>Читайте также</h2>
+      <a href="https://win-commands.ru/clean-c-drive.html">Как очистить диск C на Windows — освободить место без программ <span>→</span></a>
+      <a href="https://win-commands.ru/speed-up-pc.html">Как ускорить компьютер через CMD — 5 рабочих способов <span>→</span></a>
+      <a href="https://win-commands.ru/windows-updates.html">Как отключить обновления Windows (или отложить) <span>→</span></a>
+    </div>
+    <div class="cta">
+      <p>Больше команд для CMD, PowerShell, Linux и macOS — в справочнике WinCommands.</p>
+      <a href="https://win-commands.ru/">Открыть справочник команд →</a>
+    </div>
+    
+  </div>
+  <footer class="site">
+    WinCommands <span>v1</span> &middot; &copy; 2026 <a href="https://win-commands.ru/">win-commands.ru</a>
+  </footer>
+  <script>
+    function copyCmd(el) {
+      var t = el.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = t; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      var note = el.parentElement.querySelector('.copied');
+      if (note) { note.style.display = 'block'; setTimeout(function(){ note.style.display = 'none'; }, 1600); }
+    }
+  </script>
+</body>
+</html>
